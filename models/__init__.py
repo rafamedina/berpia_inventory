@@ -3,4 +3,7 @@ from . import (
     inventory_location,
     inventory_subcategory,
     models,
+    plans_alert,
+    plans_asset,
+    plans_task,
 )
