@@ -189,3 +189,25 @@ class TestDataProtection(common.TransactionCase):
         self.assertEqual(asset.estado_mantenimiento_proceso, "realizado")
         message = asset.message_ids.filtered(lambda m: "registrado en el historial" in m.body)
         self.assertEqual(message.author_id, user.partner_id)
+
+    # --- Propietario ---
+    def test_owned_asset_cannot_be_archived_or_deleted(self):
+        """El bloqueo indica a quién pertenece el activo, y desaparece al quitar el propietario"""
+        employee = self.env["hr.employee"].create({"name": "Ana"})
+        department = self.env["hr.department"].create({"name": "Sistemas"})
+        by_department = {"tipo_propietario": "departamento", "propietario_departamento_id": department.id}
+        for values, owner in (
+            ({"propietario_empleado_id": employee.id}, "todavía pertenece a Ana"),
+            (by_department, "pertenece al departamento de Sistemas"),
+        ):
+            asset = self._create_asset(**values)
+            with self.subTest(owner=owner):
+                with self.assertRaisesRegex(UserError, f"No puedes dar de baja 'Portátil' porque {owner}"):
+                    asset.action_archive()
+                with self.assertRaisesRegex(UserError, f"No puedes eliminar 'Portátil' porque {owner}"):
+                    asset.unlink()
+                self.assertTrue(asset.active)
+
+                asset.write({"propietario_empleado_id": False, "propietario_departamento_id": False})
+                asset.action_archive()
+                self.assertFalse(asset.active)
