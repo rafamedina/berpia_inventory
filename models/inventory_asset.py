@@ -7,9 +7,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
-# ==========================================
-# EL ACTIVO (InventoryAsset)
-# ==========================================
 class InventoryAsset(models.Model):
     _name = "inventory.asset"
     _description = "Inventario de Activos"
