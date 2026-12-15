@@ -1,6 +1,5 @@
+from odoo.exceptions import ValidationError
 from odoo.tests import common
-from odoo.tools import mute_logger
-from psycopg2 import IntegrityError
 
 
 class TestSubcategoryLink(common.TransactionCase):
@@ -13,21 +12,18 @@ class TestSubcategoryLink(common.TransactionCase):
         self.cat_hw = self.Category.create({"nombre": "EQUIPOS", "codigo": "HW"})
 
     def test_subcategory_requires_category(self):
-        """Test that a subcategory cannot be created or left without a category"""
-        subcategory = self.Subcategory.create({"nombre": "Test Sub", "codigo": "TSUB", "categoria_id": self.cat_apps.id})
-        with mute_logger("odoo.sql_db"):
-            with self.assertRaises(IntegrityError):
-                self.Subcategory.create({"nombre": "Test Sub 2", "codigo": "TSUB2"})
-            with self.assertRaises(IntegrityError):
-                subcategory.categoria_id = False
-                subcategory.flush_recordset()
+        """Test that a subcategory cannot be created, updated or imported without a category"""
+        message = "debe estar vinculada a una categoría"
+        with self.assertRaisesRegex(ValidationError, message):
+            self.Subcategory.create({"nombre": "Test Sub", "codigo": "TSUB"})
 
-    def test_subcategory_import_without_category(self):
-        """Test that importing a subcategory without category reports which field is missing"""
-        with mute_logger("odoo.sql_db"):
-            result = self.Subcategory.load(["nombre", "codigo", "categoria_id"], [["Test Sub", "TSUB", ""]])
+        subcategory = self.Subcategory.create({"nombre": "Test Sub", "codigo": "TSUB", "categoria_id": self.cat_apps.id})
+        with self.assertRaisesRegex(ValidationError, message):
+            subcategory.categoria_id = False
+
+        result = self.Subcategory.load(["nombre", "codigo", "categoria_id"], [["Test Sub", "TSUB", ""]])
         self.assertFalse(result["ids"])
-        self.assertIn("Categoría", result["messages"][0]["message"])
+        self.assertIn(message, result["messages"][0]["message"])
 
     def test_dynamic_filtering_domain(self):
         """Test that subcategories are filtered by category in Assets"""

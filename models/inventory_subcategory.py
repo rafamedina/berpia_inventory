@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class InventorySubcategory(models.Model):
@@ -16,6 +17,19 @@ class InventorySubcategory(models.Model):
     codigo = fields.Char(string="Código", required=True, help="Ej: SRV, LAP, NVG...")
     descripcion = fields.Text(string="Descripción")
     categoria_id = fields.Many2one("inventory.category", string="Categoría", required=True, ondelete="cascade")
+
+    # El campo ya es obligatorio: estas comprobaciones dan un mensaje claro en lugar del error de la base de datos
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("categoria_id"):
+                raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "categoria_id" in vals and not vals.get("categoria_id"):
+            raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
+        return super().write(vals)
 
     def unlink(self):
         for record in self:
