@@ -63,13 +63,22 @@ class TestMaintenanceChatter(common.TransactionCase):
         self.assertIn("Updated notes after completion", last_message)
 
     def test_maintenance_general_notes_tracking(self):
-        """Verify that changing general notes on the maintenance record is tracked"""
-        # Get initial message count
-        initial_message_count = len(self.maintenance.message_ids)
+        """Verify that changing general notes is logged once on the maintenance and once on the asset"""
+        self.flush_tracking()
+        maintenance_messages = self.maintenance.message_ids
+        asset_messages = self.asset.message_ids
 
-        # Change general notes
         self.maintenance.write({"notas_generales": "Some general notes added"})
+        self.flush_tracking()
 
-        # Standard tracking usually creates a message
-        new_message_count = len(self.maintenance.message_ids)
-        self.assertGreater(new_message_count, initial_message_count, "Should have tracked general notes change")
+        message = self.maintenance.message_ids - maintenance_messages
+        self.assertEqual(len(message), 1)
+        self.assertEqual(message.sudo().tracking_value_ids.new_value_text, "Some general notes added")
+        message = self.asset.message_ids - asset_messages
+        self.assertEqual(len(message), 1)
+        self.assertIn("Some general notes added", message.body)
+
+    def flush_tracking(self):
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        self.env.invalidate_all()

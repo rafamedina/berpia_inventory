@@ -49,18 +49,12 @@ class InventoryAssetMaintenance(models.Model):
         if {"state", "asset_id", "plan_id", "fecha_inicio", "fecha_fin"} & vals.keys():
             self._check_not_closed()
         if "notas_generales" in vals:
+            # El chatter del mantenimiento ya lo registra (tracking): aquí se copia al del activo
             for record in self:
                 old_note = record.notas_generales or "vacio"
                 new_note = vals["notas_generales"] or "vacio"
-                msg = f"Notas Generales cambiadas de '{old_note}' a '{new_note}'"
-
-                # Post to THIS record chatter
-                record._message_log(body=msg)
-
-                # Post to asset record
-                if record.asset_id:
-                    asset_msg = f"Mantenimiento ({record.display_name}): {msg}"
-                    record.asset_id._message_log(body=asset_msg)
+                msg = f"Mantenimiento ({record.display_name}): Notas Generales cambiadas de '{old_note}' a '{new_note}'"
+                record.asset_id._message_log(body=msg)
         return super(InventoryAssetMaintenance, self).write(vals)
 
     def unlink(self):
