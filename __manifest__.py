@@ -13,7 +13,7 @@ Long description of module's purpose
     "version": "0.1",
     "license": "LGPL-3",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "hr", "hr_skills"],
+    "depends": ["base", "mail", "hr"],
     # always loaded
     "data": [
         "security/security_groups.xml",
@@ -30,9 +30,5 @@ Long description of module's purpose
         "views/hr_employee_views.xml",
         "views/menus.xml",
         "views/cron.xml",
-    ],
-    # only loaded in demonstration mode
-    "demo": [
-        "demo/demo.xml",
     ],
 }
