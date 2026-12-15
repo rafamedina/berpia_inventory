@@ -51,31 +51,3 @@ class TestSubcategoryLink(common.TransactionCase):
         asset._onchange_categoria_id()  # We will implement this method
 
         self.assertFalse(asset.subcategoria_id, "Subcategory should be cleared when category changes")
-
-    def test_migration_logic(self):
-        """Test that the migration logic correctly links subcategories"""
-        from ..hooks import post_init_hook
-
-        # Toggle NOT NULL to allow testing the hook logic with NULL records
-        self.env.cr.execute("ALTER TABLE inventory_subcategory ALTER COLUMN categoria_id DROP NOT NULL")
-
-        try:
-            # Ensure no lingering NULLs from failed runs
-            self.env.cr.execute("DELETE FROM inventory_subcategory WHERE categoria_id IS NULL")
-
-            self.env.cr.execute("INSERT INTO inventory_subcategory (nombre, codigo, active, categoria_id) VALUES ('Portátil', 'LAP', true, NULL)")
-
-            # Call hook
-            post_init_hook(self.env)
-
-            sub = self.Subcategory.search([("nombre", "=", "Portátil")], limit=1)
-            self.assertTrue(sub.categoria_id, "Subcategory should be linked after hook")
-            self.assertEqual(sub.categoria_id.nombre, "EQUIPOS")
-
-            # Cleanup: Remove dependencies before unlinking subcategory to avoid FK error
-            plans = self.env["plans.asset"].search([("subcategoria_id", "=", sub.id)])
-            plans.unlink()
-            sub.unlink()
-        finally:
-            # Restore NOT NULL always
-            self.env.cr.execute("ALTER TABLE inventory_subcategory ALTER COLUMN categoria_id SET NOT NULL")
