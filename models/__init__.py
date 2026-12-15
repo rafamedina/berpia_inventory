@@ -1,5 +1,6 @@
 from . import (
     inventory_asset_maintenance,
+    inventory_asset_maintenance_line,
     inventory_category,
     inventory_location,
     inventory_subcategory,
