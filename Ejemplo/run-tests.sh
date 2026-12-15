@@ -4,8 +4,8 @@
 # ──────────────────────────────────────────────
 # Uso:
 #   ./scripts/run-tests.sh          → Todos los tests
-#   ./scripts/run-tests.sh unit     → Solo unit tests (TransactionCase)
-#   ./scripts/run-tests.sh int      → Solo integration tests (HTTP + Tours JS)
+#   ./scripts/run-tests.sh unit     → Todos menos los de interfaz
+#   ./scripts/run-tests.sh int      → Solo los de interfaz (etiqueta ui)
 #
 # Los tests se auto-descubren desde tests/__init__.py.
 # No necesitas listar clases manualmente.
@@ -15,14 +15,13 @@
 set -e
 
 COMPOSE_FILE="docker-compose.test.yml"
-PROJECT="elearning-test"
 MODE="${1:-all}"
 
 # Asegurar limpieza incluso si el script falla
 cleanup() {
     echo ""
     echo "🧹 Limpiando contenedores y volúmenes..."
-    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" down -v --remove-orphans 2>/dev/null || true
+    docker compose -f "$COMPOSE_FILE" down -v --remove-orphans 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -31,30 +30,23 @@ echo "  🧪 Tests Docker Local — Inventario"
 echo "══════════════════════════════════════════"
 echo ""
 
-# Build
-echo "📦 Construyendo imagen..."
-docker compose -p "$PROJECT" -f "$COMPOSE_FILE" build --quiet
-
 # Limpiar estado previo (por si quedaron contenedores huérfanos)
-docker compose -p "$PROJECT" -f "$COMPOSE_FILE" down -v --remove-orphans 2>/dev/null || true
+docker compose -f "$COMPOSE_FILE" down -v --remove-orphans 2>/dev/null || true
 
 EXIT_CODE=0
 
 case "$MODE" in
   unit)
     echo "🔬 Ejecutando Unit Tests..."
-    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm odoo-test-unit || EXIT_CODE=$?
+    ODOO_TEST_TAGS="/Inventario,-ui" docker compose -f "$COMPOSE_FILE" run --rm odoo-test || EXIT_CODE=$?
     ;;
   int|integration)
-    echo "🌐 Ejecutando Integration Tests (HTTP + Tours)..."
-    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm odoo-test-integration || EXIT_CODE=$?
+    echo "🌐 Ejecutando tests de interfaz (etiqueta ui)..."
+    ODOO_TEST_TAGS="ui/Inventario" docker compose -f "$COMPOSE_FILE" run --rm odoo-test || EXIT_CODE=$?
     ;;
   all)
-    echo "🔬 Ejecutando Unit Tests..."
-    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm odoo-test-unit || EXIT_CODE=$?
-    echo ""
-    echo "🌐 Ejecutando Integration Tests..."
-    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" run --rm odoo-test-integration || EXIT_CODE=$?
+    echo "🧪 Ejecutando todos los tests..."
+    docker compose -f "$COMPOSE_FILE" run --rm odoo-test || EXIT_CODE=$?
     ;;
   *)
     echo "❌ Modo no reconocido: $MODE"
