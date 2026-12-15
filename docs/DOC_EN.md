@@ -112,8 +112,8 @@ Technical dictionary for developers.
 ### Security & Permissions
 
 - **Category:** Gestión de Inventario
-- **Group:** `group_inventory_manager` (Inventory / Full Access).
-- **Rights:** This group has full CRUD permissions on all inventory-related models via `security/ir.model.access.csv`. `base.user_admin` is a member by default.
+- **Group:** `group_inventory_admin` (Administrador Inventario).
+- **Rights:** This group has full CRUD permissions on all inventory-related models via `security/ir.model.access.csv`, except for the assignment history, which is read-only. `base.user_admin` is a member by default.
 
 ### Dependencies
 

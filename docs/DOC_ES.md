@@ -112,8 +112,8 @@ Diccionario técnico para desarrolladores.
 ### Seguridad y Permisos
 
 - **Categoría:** Gestión de Inventario
-- **Grupo:** `group_inventory_manager` (Inventory / Full Access).
-- **Derechos:** Este grupo tiene permisos CRUD completos en todos los modelos relacionados con el inventario a través de `security/ir.model.access.csv`. `base.user_admin` es miembro por defecto.
+- **Grupo:** `group_inventory_admin` (Administrador Inventario).
+- **Derechos:** Este grupo tiene permisos CRUD completos en todos los modelos relacionados con el inventario a través de `security/ir.model.access.csv`, salvo el historial de asignaciones, que es de solo lectura. `base.user_admin` es miembro por defecto.
 
 ### Dependencias
 

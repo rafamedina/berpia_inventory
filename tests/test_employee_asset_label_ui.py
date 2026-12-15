@@ -55,3 +55,23 @@ class TestEmployeeAssetLabelUI(common.TransactionCase):
 
         employee._compute_asset_count()
         self.assertEqual(employee.asset_count, 2, "The employee should have 2 assets")
+
+    def test_smart_button_without_system_rights(self):
+        """El botón debe funcionar para RRHH con rol de inventario, sin ser administrador del sistema"""
+        user = self.env["res.users"].create(
+            {
+                "name": "HR Inventory",
+                "login": "hr_inventory",
+                "groups_id": [
+                    (6, 0, [self.env.ref("hr.group_hr_user").id, self.env.ref("Inventario.group_inventory_admin").id]),
+                ],
+            }
+        )
+        self.assertFalse(user.has_group("base.group_system"))
+        employee = self.env["hr.employee"].create({"name": "Test Employee"})
+
+        action = employee.with_user(user).action_view_employee_assets()
+
+        self.assertEqual(action["res_model"], "hr.employee")
+        self.assertEqual(action["res_id"], employee.id)
+        self.assertEqual(action["views"], [(self.env.ref("Inventario.view_employee_form_inventory_simple").id, "form")])

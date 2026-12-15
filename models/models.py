@@ -4,7 +4,7 @@ from io import BytesIO
 
 import qrcode
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 # ==========================================
@@ -22,8 +22,10 @@ class InventoryCategory(models.Model):
 
     def unlink(self):
         for record in self:
-            # Verificar si hay activos vinculados a esta categoría
-            assets = self.env["inventory.asset"].search([("categoria_id", "=", record.id)], limit=1)
+            # Verificar si hay activos vinculados, incluidos los archivados y los que
+            # usan una de sus subcategorías (se borrarían en cascada)
+            domain = ["|", ("categoria_id", "=", record.id), ("subcategoria_id.categoria_id", "=", record.id)]
+            assets = self.env["inventory.asset"].with_context(active_test=False).search(domain, limit=1)
             if assets:
                 raise UserError(f"No puedes eliminar la categoría '{record.nombre}' porque tiene activos asociados.")
         return super(InventoryCategory, self).unlink()
@@ -52,6 +54,14 @@ class InventorySubcategory(models.Model):
             raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
         return super(InventorySubcategory, self).write(vals)
 
+    def unlink(self):
+        for record in self:
+            # Verificar si hay activos vinculados a esta subcategoría, incluidos los archivados
+            assets = self.env["inventory.asset"].with_context(active_test=False).search([("subcategoria_id", "=", record.id)], limit=1)
+            if assets:
+                raise UserError(f"No puedes eliminar la subcategoría '{record.nombre}' porque tiene activos asociados.")
+        return super().unlink()
+
     @api.constrains("categoria_id")
     def _check_categoria_id(self):
         for record in self:
@@ -71,8 +81,8 @@ class InventoryLocation(models.Model):
 
     def unlink(self):
         for record in self:
-            # Verificar si hay activos vinculados a esta ubicación
-            assets = self.env["inventory.asset"].search([("ubicacion_id", "=", record.id)], limit=1)
+            # Verificar si hay activos vinculados a esta ubicación, incluidos los archivados
+            assets = self.env["inventory.asset"].with_context(active_test=False).search([("ubicacion_id", "=", record.id)], limit=1)
             if assets:
                 raise UserError(f"No puedes eliminar la localización '{record.nombre}' porque tiene activos asociados.")
         return super(InventoryLocation, self).unlink()
@@ -146,8 +156,8 @@ class PlansAsset(models.Model):
         default="30",
     )
 
-    tarea_ids = fields.One2many("plans.task", "plan_id", string="Tareas a realizar")
-    alerta_ids = fields.One2many("plans.alert", "plan_id", string="Alertas Previas")
+    tarea_ids = fields.One2many("plans.task", "plan_id", string="Tareas a realizar", copy=True)
+    alerta_ids = fields.One2many("plans.alert", "plan_id", string="Alertas Previas", copy=True)
     alerta_recurrente = fields.Boolean(string="Alertar cada semana si está vencido", default=True)
 
     @api.model_create_multi
@@ -157,28 +167,14 @@ class PlansAsset(models.Model):
                 vals["identificador"] = self.env["ir.sequence"].next_by_code("plans.asset.sequence") or "Nuevo"
         return super(PlansAsset, self).create(vals_list)
 
-    def copy(self, default=None):
-        """
-        Overrides the standard copy method to ensure related maintenance tasks
-        (tarea_ids) and alerts (alerta_ids) are duplicated alongside the plan.
-        """
+    def copy_data(self, default=None):
+        """Añade el sufijo "(copy)" al nombre. Admite duplicar varios planes a la vez."""
         default = dict(default or {})
+        vals_list = super().copy_data(default=default)
         if "nombre" not in default:
-            default["nombre"] = self.nombre + " (copy)"
-
-        # Set identifier to 'Nuevo' so it gets a new sequence number in create()
-        if "identificador" not in default:
-            default["identificador"] = "Nuevo"
-
-        # Prepare tarea_ids for deep copy
-        if "tarea_ids" not in default:
-            default["tarea_ids"] = [(0, 0, {"name": task.name}) for task in self.tarea_ids]
-
-        # Prepare alerta_ids for deep copy
-        if "alerta_ids" not in default:
-            default["alerta_ids"] = [(0, 0, {"valor": alert.valor, "unidad": alert.unidad}) for alert in self.alerta_ids]
-
-        return super(PlansAsset, self).copy(default=default)
+            for plan, vals in zip(self, vals_list):
+                vals["nombre"] = f"{plan.nombre} (copy)"
+        return vals_list
 
 
 # ==========================================
@@ -215,7 +211,15 @@ class InventoryAssetMaintenance(models.Model):
             plan_name = rec.plan_id.nombre if rec.plan_id else "Mantenimiento"
             rec.display_name = f"{plan_name} - {rec.asset_id.nombre} ({rec.fecha_inicio})"
 
+    def _check_not_closed(self):
+        """Un mantenimiento finalizado solo lo puede alterar un administrador de Odoo"""
+        if any(record.state == "done" for record in self) and not self.env.user.has_group("base.group_erp_manager"):
+            raise UserError("No puedes modificar un mantenimiento que ya ha sido finalizado. Contacta con tu administrador.")
+
     def write(self, vals):
+        # Las notas se pueden completar después del cierre: quedan registradas en el chatter
+        if {"state", "asset_id", "plan_id", "fecha_inicio", "fecha_fin"} & vals.keys():
+            self._check_not_closed()
         if "notas_generales" in vals:
             for record in self:
                 old_note = record.notas_generales or "vacio"
@@ -223,18 +227,21 @@ class InventoryAssetMaintenance(models.Model):
                 msg = f"Notas Generales cambiadas de '{old_note}' a '{new_note}'"
 
                 # Post to THIS record chatter
-                record.message_post(body=msg)
+                record._message_log(body=msg)
 
                 # Post to asset record
                 if record.asset_id:
                     asset_msg = f"Mantenimiento ({record.display_name}): {msg}"
-                    record.asset_id.message_post(body=asset_msg)
+                    record.asset_id._message_log(body=asset_msg)
         return super(InventoryAssetMaintenance, self).write(vals)
 
     def unlink(self):
         for record in self:
             if record.state == "done" and not self.env.user.has_group("base.group_erp_manager"):
                 raise UserError("No puedes eliminar un registro de mantenimiento que ya ha sido finalizado. Contacta con tu administrador.")
+        # Liberar los activos: sin esto quedarían "En proceso" sin mantenimiento que finalizar
+        assets = self.env["inventory.asset"].with_context(active_test=False).search([("mantenimiento_activo_id", "in", self.ids)])
+        assets.write({"estado_mantenimiento_proceso": "no_iniciado", "mantenimiento_activo_id": False})
         return super(InventoryAssetMaintenance, self).unlink()
 
 
@@ -249,7 +256,20 @@ class InventoryAssetMaintenanceLine(models.Model):
     image = fields.Binary(string="Imagen / Evidencia")
     notes = fields.Char(string="Notas adicionales", tracking=True)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.maintenance_id._check_not_closed()
+        return lines
+
+    def unlink(self):
+        self.maintenance_id._check_not_closed()
+        return super().unlink()
+
     def write(self, vals):
+        # Las notas y evidencias se pueden completar después del cierre: quedan registradas en el chatter
+        if {"name", "is_done", "maintenance_id"} & vals.keys():
+            self.maintenance_id._check_not_closed()
         # Post to parent maintenance AND asset chatter if notes or image changed
         for record in self:
             changes = []
@@ -263,12 +283,12 @@ class InventoryAssetMaintenanceLine(models.Model):
             if changes and record.maintenance_id:
                 msg = " | ".join(changes)
                 # Post to maintenance record chatter
-                record.maintenance_id.message_post(body=msg)
+                record.maintenance_id._message_log(body=msg)
 
                 # Post to asset record
                 if record.maintenance_id.asset_id:
                     asset_msg = f"Mantenimiento ({record.maintenance_id.display_name}): {msg}"
-                    record.maintenance_id.asset_id.message_post(body=asset_msg)
+                    record.maintenance_id.asset_id._message_log(body=asset_msg)
 
         return super(InventoryAssetMaintenanceLine, self).write(vals)
 
@@ -374,9 +394,10 @@ class InventoryAsset(models.Model):
         string="Estado Proceso Mant.",
         default="no_iniciado",
         tracking=True,
+        copy=False,
     )
 
-    mantenimiento_activo_id = fields.Many2one("inventory.asset.maintenance", string="Mantenimiento Actual", readonly=True)
+    mantenimiento_activo_id = fields.Many2one("inventory.asset.maintenance", string="Mantenimiento Actual", readonly=True, copy=False)
 
     # Campo relacionado para mostrar y editar las líneas del mantenimiento activo desde el activo
     checklist_activo_ids = fields.One2many(
@@ -524,26 +545,44 @@ class InventoryAsset(models.Model):
                     msg = f"¡URGENTE! Mantenimiento atrasado por {dias_atraso} días"
 
             if crear_alerta:
-                self.env["mail.activity"].create(
-                    {
-                        "res_id": asset.id,
-                        "res_model_id": self.env.ref("Inventario.model_inventory_asset").id,
-                        "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
-                        "summary": msg,
-                        "note": f"Revisa el plan '{plan.nombre}' para: {asset.nombre}. ID: {asset.identificador_final}",
-                        "user_id": user_to_notify,
-                        "date_deadline": asset.proximo_mantenimiento,
-                    }
-                )
+                asset._create_maintenance_alert(self.env["res.users"].browse(user_to_notify), msg)
+
+    def _create_maintenance_alert(self, user, summary):
+        """Avisa al responsable. Si no tiene el rol de inventario, el aviso no incluye datos del activo."""
+        self.ensure_one()
+        values = {
+            "res_id": self.id,
+            "res_model_id": self.env.ref("Inventario.model_inventory_asset").id,
+            "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
+            "summary": summary,
+            "user_id": user.id,
+            "date_deadline": self.proximo_mantenimiento,
+        }
+        if user.has_group("Inventario.group_inventory_admin"):
+            values["note"] = f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. ID: {self.identificador_final}"
+            self.env["mail.activity"].create(values)
+            return
+
+        values["note"] = "Eres responsable de un activo con mantenimiento pendiente. Consulta los detalles con el Administrador Inventario."
+        # La notificación estándar queda vinculada al activo y Odoo mostraría su nombre:
+        # se omite (mail_activity_quick_update) y se envía una sin vincular
+        activity = self.env["mail.activity"].with_context(mail_activity_quick_update=True).create(values)
+        # Odoo calcula res_name al crear la actividad, por eso se sustituye después
+        activity.res_name = "Activo de inventario"
+        self.env["mail.thread"].sudo().message_notify(partner_ids=user.partner_id.ids, subject=summary, body=values["note"])
+        # La actividad suscribe al usuario, que recibiría por email los mensajes del activo
+        self.message_unsubscribe(partner_ids=user.partner_id.ids)
 
     def action_maintenance_done(self):
+        todo_type = self.env.ref("mail.mail_activity_data_todo")
         for asset in self:
             dias = int(asset.plan_id.periodicidad) if asset.plan_id and asset.plan_id.periodicidad else 30
             hoy = fields.Date.today()
             asset.ultimomantenimiento = hoy
             asset.proximo_mantenimiento = hoy + timedelta(days=dias)
-            asset.message_post(body=f"✅ Tarea completada. Próxima fecha: {asset.proximo_mantenimiento}")
-            activity_ids = asset.activity_ids.filtered(lambda a: a.activity_type_id.name == "To Do")
+            asset._message_log(body=f"✅ Tarea completada. Próxima fecha: {asset.proximo_mantenimiento}")
+            # Comparamos por registro y no por nombre, que cambia según versión e idioma
+            activity_ids = asset.activity_ids.filtered(lambda a: a.activity_type_id == todo_type)
             if activity_ids:
                 activity_ids.action_done()
 
@@ -586,7 +625,7 @@ class InventoryAsset(models.Model):
                 }
             )
 
-            asset.message_post(body=f"🛠️ Mantenimiento iniciado usando el plan: {asset.plan_id.nombre}")
+            asset._message_log(body=f"🛠️ Mantenimiento iniciado usando el plan: {asset.plan_id.nombre}")
 
     def action_finish_maintenance(self):
         """
@@ -602,11 +641,12 @@ class InventoryAsset(models.Model):
 
             # Validar que todo el checklist esté hecho (opcional, pero recomendado)
             if not all(asset.mantenimiento_activo_id.checklist_line_ids.mapped("is_done")):
-                asset.message_post(body="ℹ️ Finalizando mantenimiento con tareas pendientes.")
+                asset._message_log(body="ℹ️ Finalizando mantenimiento con tareas pendientes.")
 
             # Cerrar la instancia
             instance = asset.mantenimiento_activo_id
-            instance.write({"state": "done", "fecha_fin": fields.Date.today()})
+            if instance.state != "done":
+                instance.write({"state": "done", "fecha_fin": fields.Date.today()})
 
             # Actualizar fechas del activo (reutilizando lógica de action_maintenance_done)
             asset.action_maintenance_done()
@@ -619,7 +659,7 @@ class InventoryAsset(models.Model):
                 }
             )
 
-            asset.message_post(body="✅ Proceso de mantenimiento finalizado y registrado en el historial.")
+            asset._message_log(body="✅ Proceso de mantenimiento finalizado y registrado en el historial.")
 
     def action_archive(self):
         for record in self:
@@ -637,6 +677,8 @@ class InventoryAsset(models.Model):
                 raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque tiene un propietario asignado.")
             elif record.tipo_propietario == "departamento" and record.propietario_departamento_id:
                 raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque tiene un departamento asignado.")
+            if (record.history_ids or record.mantenimiento_history_ids) and not self.env.user.has_group("base.group_erp_manager"):
+                raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque se perdería su historial. Archívalo en su lugar.")
         return super(InventoryAsset, self).unlink()
 
     @api.model_create_multi
@@ -660,7 +702,7 @@ class InventoryAsset(models.Model):
 
             # Registro inicial en el historial si hay empleados asignados al crear
             if record.responsable_empleado_id:
-                self.env["inventory.asset.history"].create(
+                self.env["inventory.asset.history"].sudo().create(
                     {
                         "asset_id": record.id,
                         "new_employee_id": record.responsable_empleado_id.id,
@@ -669,7 +711,7 @@ class InventoryAsset(models.Model):
                     }
                 )
             if record.propietario_empleado_id:
-                self.env["inventory.asset.history"].create(
+                self.env["inventory.asset.history"].sudo().create(
                     {
                         "asset_id": record.id,
                         "new_employee_id": record.propietario_empleado_id.id,
@@ -691,7 +733,7 @@ class InventoryAsset(models.Model):
                 old_id = record.responsable_empleado_id.id
                 new_id = vals.get("responsable_empleado_id")
                 if old_id != new_id:
-                    self.env["inventory.asset.history"].create(
+                    self.env["inventory.asset.history"].sudo().create(
                         {
                             "asset_id": record.id,
                             "old_employee_id": old_id,
@@ -706,7 +748,7 @@ class InventoryAsset(models.Model):
                 old_id = record.propietario_empleado_id.id
                 new_id = vals.get("propietario_empleado_id")
                 if old_id != new_id:
-                    self.env["inventory.asset.history"].create(
+                    self.env["inventory.asset.history"].sudo().create(
                         {
                             "asset_id": record.id,
                             "old_employee_id": old_id,
@@ -731,6 +773,9 @@ class InventoryAssetHistory(models.Model):
     identificador_final = fields.Char(related="asset_id.identificador_final", string="ID Estandarizado", store=True)
     old_employee_id = fields.Many2one("hr.employee", string="Anterior Empleado")
     new_employee_id = fields.Many2one("hr.employee", string="Nuevo Empleado")
+    # Copia del nombre: se conserva aunque después se elimine el empleado
+    old_employee_name = fields.Char(string="Anterior Empleado (Nombre)", compute="_compute_old_employee_name", store=True)
+    new_employee_name = fields.Char(string="Nuevo Empleado (Nombre)", compute="_compute_new_employee_name", store=True)
     role = fields.Selection(
         [("owner", "Propietario"), ("responsible", "Responsable")],
         string="Rol",
@@ -738,10 +783,30 @@ class InventoryAssetHistory(models.Model):
     )
     date = fields.Date(string="Fecha de Cambio", default=fields.Date.today(), required=True)
 
+    # No dependen de "employee_id.name" a propósito: se recalcularían, vacíos, al eliminar el empleado
+    @api.depends("old_employee_id")
+    def _compute_old_employee_name(self):
+        for record in self:
+            record.old_employee_name = record.old_employee_id.name or record.old_employee_name
+
+    @api.depends("new_employee_id")
+    def _compute_new_employee_name(self):
+        for record in self:
+            record.new_employee_name = record.new_employee_id.name or record.new_employee_name
+
 
 # ==========================================
 # EXTENSIÓN DE EMPLEADO (hr.employee)
 # ==========================================
+INVENTORY_EMPLOYEE_FIELDS = {
+    "current_responsible_asset_ids",
+    "current_owner_asset_ids",
+    "asset_history_ids",
+    "historical_asset_ids",
+    "asset_count",
+}
+
+
 class HrEmployee(models.Model):
     """
     Extendemos el modelo de empleados para permitir la trazabilidad inversa
@@ -755,6 +820,7 @@ class HrEmployee(models.Model):
         "inventory.asset",
         "responsable_empleado_id",
         string="Activos bajo su Responsabilidad (Actual)",
+        groups="Inventario.group_inventory_admin",
     )
 
     # Activos donde el empleado es el propietario actual
@@ -762,6 +828,7 @@ class HrEmployee(models.Model):
         "inventory.asset",
         "propietario_empleado_id",
         string="Activos en Propiedad (Actual)",
+        groups="Inventario.group_inventory_admin",
     )
 
     # Historial completo de activos que han pasado por este empleado
@@ -769,6 +836,7 @@ class HrEmployee(models.Model):
         "inventory.asset.history",
         "new_employee_id",
         string="Historial de Activos Asignados",
+        groups="Inventario.group_inventory_admin",
     )
 
     # Campo computado para ver la lista de activos únicos que ha tenido históricamente
@@ -776,9 +844,14 @@ class HrEmployee(models.Model):
         "inventory.asset",
         string="Activos Vinculados Históricamente",
         compute="_compute_historical_assets",
+        groups="Inventario.group_inventory_admin",
     )
 
-    asset_count = fields.Integer(string="Cantidad de Activos", compute="_compute_asset_count")
+    asset_count = fields.Integer(
+        string="Cantidad de Activos",
+        compute="_compute_asset_count",
+        groups="Inventario.group_inventory_admin",
+    )
 
     @api.depends("current_responsible_asset_ids", "current_owner_asset_ids")
     def _compute_asset_count(self):
@@ -793,7 +866,7 @@ class HrEmployee(models.Model):
         Usamos la acción personalizada que ya existe pero filtrando por el empleado.
         """
         self.ensure_one()
-        action = self.env.ref("Inventario.action_inventory_employee").read()[0]
+        action = self.env["ir.actions.act_window"]._for_xml_id("Inventario.action_inventory_employee")
         # Forzamos que abra este empleado específico en modo formulario
         action["res_id"] = self.id
         action["view_mode"] = "form"
@@ -808,19 +881,13 @@ class HrEmployee(models.Model):
             employee.historical_asset_ids = assets
 
     @api.model
-    def _get_private_fields(self):
+    def _search(self, domain, offset=0, limit=None, order=None):
         """
-        Agregamos nuestros campos personalizados a la lista de campos privados
-        para evitar que Odoo lance un AccessError al intentar leerlos desde
-        perfiles públicos si no se tiene el permiso adecuado.
+        El atributo "groups" impide leer los campos de inventario, pero no filtrar por ellos:
+        sin este control se podría deducir qué empleados tienen activos.
         """
-        res = super(HrEmployee, self)._get_private_fields()
-        res.extend(
-            [
-                "current_responsible_asset_ids",
-                "current_owner_asset_ids",
-                "asset_history_ids",
-                "historical_asset_ids",
-            ]
-        )
-        return res
+        if not self.env.su and not self.env.user.has_group("Inventario.group_inventory_admin"):
+            for leaf in domain:
+                if isinstance(leaf, (list, tuple)) and str(leaf[0]).split(".")[0] in INVENTORY_EMPLOYEE_FIELDS:
+                    raise AccessError("No tienes permiso para filtrar empleados por sus activos de inventario.")
+        return super()._search(domain, offset, limit, order)

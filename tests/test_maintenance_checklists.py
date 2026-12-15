@@ -106,3 +106,29 @@ class TestMaintenanceChecklists(common.TransactionCase):
         self.assertEqual(asset.ultimomantenimiento, date.today())
         self.assertEqual(instance.state, "done")
         self.assertTrue(instance.fecha_fin)
+
+    def test_04_copy_asset_in_maintenance(self):
+        """Un activo duplicado no debe compartir el mantenimiento en curso del original"""
+        asset = self.Asset.create(
+            {
+                "nombre": "Laptop Original",
+                "categoria_id": self.cat.id,
+                "subcategoria_id": self.subcat.id,
+                "plan_id": self.plan.id,
+            }
+        )
+        asset.action_start_maintenance()
+        instance = asset.mantenimiento_activo_id
+
+        duplicate = asset.copy()
+
+        self.assertFalse(duplicate.mantenimiento_activo_id)
+        self.assertEqual(duplicate.estado_mantenimiento_proceso, "no_iniciado")
+        self.assertEqual(asset.mantenimiento_activo_id, instance)
+        self.assertEqual(asset.estado_mantenimiento_proceso, "en_proceso")
+
+        # Cada activo completa su propio ciclo sin afectar al otro
+        duplicate.action_start_maintenance()
+        self.assertNotEqual(duplicate.mantenimiento_activo_id, instance)
+        duplicate.action_finish_maintenance()
+        self.assertEqual(instance.state, "in_progress")

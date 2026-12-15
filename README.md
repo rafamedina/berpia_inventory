@@ -4,10 +4,10 @@ Este módulo implementa un sistema de roles para restringir el acceso a la gesti
 
 ## Grupos de Seguridad
 
-### Inventory / Full Access
+### Administrador Inventario
 
-- **ID Interno:** `Inventario.group_inventory_manager`
-- **Permisos:** Control total (Lectura, Escritura, Creación, Eliminación) sobre todos los modelos del módulo (Activos, Categorías, Ubicaciones, Mantenimientos).
+- **ID Interno:** `Inventario.group_inventory_admin`
+- **Permisos:** Control total (Lectura, Escritura, Creación, Eliminación) sobre los modelos del módulo (Activos, Categorías, Ubicaciones, Mantenimientos). El historial de asignaciones es de solo lectura.
 - **Visibilidad:** Solo los usuarios en este grupo pueden ver el icono del módulo "Gestión de Activos" en el tablero principal y la pestaña de activos en la ficha del empleado.
 
 ## Cómo otorgar acceso
@@ -18,7 +18,22 @@ Para dar acceso a un usuario al módulo de inventario:
 2. Vaya a **Ajustes > Usuarios y compañías > Usuarios**.
 3. Seleccione al usuario que desea autorizar.
 4. En la pestaña **Permisos**, busque la sección **Gestión de Inventario**.
-5. Seleccione la opción **Inventory / Full Access** en el menú desplegable.
+5. Seleccione la opción **Administrador Inventario** en el menú desplegable.
 6. Guarde los cambios.
 
 **Nota:** Si el usuario no tiene este permiso, el módulo será completamente invisible para él.
+
+## Protección del historial
+
+Solo un administrador de Odoo (**Administración / Permisos de acceso**) puede:
+
+- Eliminar un activo con historial de asignaciones o mantenimientos finalizados. El resto de usuarios debe archivarlo.
+- Reabrir, eliminar o cambiar el checklist de un mantenimiento finalizado. Las notas y fotos sí se pueden completar después, y quedan registradas en el chatter.
+
+## Avisos de mantenimiento
+
+El responsable recibe los avisos aunque no tenga el rol **Administrador Inventario**. En ese caso, el aviso no incluye el nombre ni el ID del activo.
+
+## Actualización desde versiones anteriores
+
+El grupo anterior `Inventory / Full Access` (`Inventario.group_inventory_manager`) se elimina al actualizar el módulo y **sus usuarios pierden el acceso**. Solo el administrador recibe el nuevo rol automáticamente; al resto hay que asignárselo siguiendo los pasos anteriores.

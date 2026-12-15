@@ -210,9 +210,9 @@
             <form string="Activo">
                 <header>
                     <button name="action_start_maintenance" string="Iniciar Mantenimiento" type="object" class="oe_highlight"
-                            invisible="estado_mantenimiento_proceso == 'en_proceso'"/>
+                            invisible="mantenimiento_activo_id"/>
                     <button name="action_finish_maintenance" string="Finalizar Mantenimiento" type="object" class="oe_highlight"
-                            invisible="estado_mantenimiento_proceso != 'en_proceso'"/>
+                            invisible="not mantenimiento_activo_id"/>
 
                     <button name="%(action_report_asset_label)d" string="Imprimir ID" type="action" class="oe_highlight"/>
 
@@ -311,8 +311,8 @@
                             <field name="history_ids" readonly="1">
                                 <list>
                                     <field name="date"/>
-                                    <field name="old_employee_id"/>
-                                    <field name="new_employee_id"/>
+                                    <field name="old_employee_name" string="Anterior Empleado"/>
+                                    <field name="new_employee_name" string="Nuevo Empleado"/>
                                     <field name="role"/>
                                 </list>
                             </field>
@@ -425,9 +425,9 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Activos Asignados (Inventario)" name="inventory_assets" groups="Inventario.group_inventory_manager">
-                            <separator string="Responsabilidades Actuales" groups="Inventario.group_inventory_manager"/>
-                            <field name="current_responsible_asset_ids" readonly="1" groups="Inventario.group_inventory_manager">
+                        <page string="Activos Asignados (Inventario)" name="inventory_assets" groups="Inventario.group_inventory_admin">
+                            <separator string="Responsabilidades Actuales" groups="Inventario.group_inventory_admin"/>
+                            <field name="current_responsible_asset_ids" readonly="1" groups="Inventario.group_inventory_admin">
                                 <list>
                                     <field name="identificador_final"/>
                                     <field name="nombre"/>
@@ -435,8 +435,8 @@
                                     <field name="subcategoria_id"/>
                                 </list>
                             </field>
-                            <separator string="Propiedades Actuales" groups="Inventario.group_inventory_manager"/>
-                            <field name="current_owner_asset_ids" readonly="1" groups="Inventario.group_inventory_manager">
+                            <separator string="Propiedades Actuales" groups="Inventario.group_inventory_admin"/>
+                            <field name="current_owner_asset_ids" readonly="1" groups="Inventario.group_inventory_admin">
                                 <list>
                                     <field name="identificador_final"/>
                                     <field name="nombre"/>
@@ -444,8 +444,8 @@
                                     <field name="subcategoria_id"/>
                                 </list>
                             </field>
-                            <separator string="Historial de Asignaciones (Pasadas y Presentes)" groups="Inventario.group_inventory_manager"/>
-                            <field name="asset_history_ids" readonly="1" groups="Inventario.group_inventory_manager">
+                            <separator string="Historial de Asignaciones (Pasadas y Presentes)" groups="Inventario.group_inventory_admin"/>
+                            <field name="asset_history_ids" readonly="1" groups="Inventario.group_inventory_admin">
                                 <list>
                                     <field name="date"/>
                                     <field name="identificador_final" string="ID Activo"/>
@@ -468,9 +468,9 @@
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='inactive']" position="after">
                 <separator/>
-                <filter string="Con Activos Asignados (Responsable)" name="has_responsible_assets" domain="[('current_responsible_asset_ids', '!=', False)]" groups="Inventario.group_inventory_manager"/>
-                <filter string="Con Activos Asignados (Propietario)" name="has_owned_assets" domain="[('current_owner_asset_ids', '!=', False)]" groups="Inventario.group_inventory_manager"/>
-                <filter string="Tuvo Activos Históricamente" name="had_assets_history" domain="[('asset_history_ids', '!=', False)]" groups="Inventario.group_inventory_manager"/>
+                <filter string="Con Activos Asignados (Responsable)" name="has_responsible_assets" domain="[('current_responsible_asset_ids', '!=', False)]" groups="Inventario.group_inventory_admin"/>
+                <filter string="Con Activos Asignados (Propietario)" name="has_owned_assets" domain="[('current_owner_asset_ids', '!=', False)]" groups="Inventario.group_inventory_admin"/>
+                <filter string="Tuvo Activos Históricamente" name="had_assets_history" domain="[('asset_history_ids', '!=', False)]" groups="Inventario.group_inventory_admin"/>
             </xpath>
         </field>
     </record>
@@ -540,7 +540,7 @@
         <field name="act_window_id" ref="action_inventory_employee"/>
     </record>
 
-    <menuitem id="menu_inventory_root" name="Gestión de Activos" sequence="10" groups="Inventario.group_inventory_manager"/>
+    <menuitem id="menu_inventory_root" name="Gestión de Activos" sequence="10" groups="Inventario.group_inventory_admin"/>
 
     <menuitem id="menu_operations" name="Operaciones" parent="menu_inventory_root" sequence="1"/>
     <menuitem id="menu_asset_list" name="Inventario" parent="menu_operations" action="action_inventory_asset" sequence="1"/>

@@ -54,3 +54,31 @@ class TestPlanDuplication(common.TransactionCase):
         # Ensure they are new records, not the same ones
         self.assertNotEqual(set(duplicated_plan.tarea_ids.ids), set(self.original_plan.tarea_ids.ids))
         self.assertNotEqual(set(duplicated_plan.alerta_ids.ids), set(self.original_plan.alerta_ids.ids))
+
+    def test_multiple_plans_duplication(self):
+        """Duplicar varios planes a la vez (acción de la vista de lista)"""
+        second_plan = self.MaintenancePlan.create(
+            {
+                "nombre": "Plan Secundario",
+                "categoria_id": self.cat.id,
+                "subcategoria_id": self.subcat.id,
+                "tarea_ids": [(0, 0, {"name": "Tarea 3"})],
+            }
+        )
+        plans = self.original_plan | second_plan
+
+        duplicates = plans.copy()
+
+        self.assertEqual(duplicates.mapped("nombre"), ["Plan Original (copy)", "Plan Secundario (copy)"])
+        self.assertEqual(duplicates[0].tarea_ids.mapped("name"), ["Tarea 1", "Tarea 2"])
+        self.assertEqual(len(duplicates[0].alerta_ids), 2)
+        self.assertEqual(duplicates[1].tarea_ids.mapped("name"), ["Tarea 3"])
+        self.assertFalse(duplicates[1].alerta_ids)
+        self.assertEqual(len(set((plans | duplicates).mapped("identificador"))), 4, "Cada plan debe tener su propio identificador")
+        self.assertEqual(len(self.original_plan.tarea_ids), 2, "El plan original no debe cambiar")
+
+    def test_plan_duplication_respects_default(self):
+        """Los valores indicados en default tienen prioridad"""
+        duplicate = self.original_plan.copy({"nombre": "Otro nombre", "tarea_ids": []})
+        self.assertEqual(duplicate.nombre, "Otro nombre")
+        self.assertFalse(duplicate.tarea_ids)

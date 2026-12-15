@@ -2,6 +2,7 @@ from . import (
     test_asset_qr,
     test_asset_traceability,
     test_business_robustness,
+    test_data_protection,
     test_employee_asset_label_ui,
     test_employee_history_ui,
     test_id_generation,
