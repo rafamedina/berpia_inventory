@@ -12,7 +12,7 @@ Este tutorial te guiará a través de la configuración del módulo y la creaci�
 
 - Entorno **Odoo 18** (recomendado basado en Docker).
 - Librería de Python `qrcode` instalada en tu entorno de Odoo.
-- Acceso a una base de datos de Odoo con el módulo `hr` instalado.
+- Acceso a una base de datos de Odoo con los módulos `hr` y `hr_skills` instalados.
 
 ### Paso 1: Instalación del Módulo
 
@@ -133,6 +133,7 @@ Los menús están en `views/menus.xml` y el informe de etiqueta en `report/asset
 
 - `base`: Framework central de Odoo.
 - `hr`: Gestión de empleados.
+- `hr_skills`: Se instala junto con `hr`. Evita errores al actualizar el módulo.
 - `mail`: Sistema de mensajería y chatter.
 
 ---

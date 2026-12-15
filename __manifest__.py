@@ -13,7 +13,9 @@ Long description of module's purpose
     "version": "0.1",
     "license": "LGPL-3",
     # any module necessary for this one to work correctly
-    "depends": ["base", "mail", "hr"],
+    # hr_skills: no se usa directamente, pero sin ella Odoo registra errores al actualizar
+    # ("Missing model hr.employee.skill.report"), porque se instala sola junto con hr
+    "depends": ["base", "mail", "hr", "hr_skills"],
     # always loaded
     "data": [
         "security/security_groups.xml",

@@ -12,7 +12,7 @@ This tutorial will guide you through setting up the module and creating your fir
 
 - **Odoo 18** environment (Docker-based recommended).
 - Python library `qrcode` installed in your Odoo environment.
-- Access to an Odoo database with the `hr` module installed.
+- Access to an Odoo database with the `hr` and `hr_skills` modules installed.
 
 ### Step 1: Module Installation
 
@@ -133,6 +133,7 @@ Menus are in `views/menus.xml` and the label report is in `report/asset_label_re
 
 - `base`: Core Odoo framework.
 - `hr`: Employee management.
+- `hr_skills`: Installed together with `hr`. Prevents errors when updating the module.
 - `mail`: Chatter and messaging system.
 
 ---
