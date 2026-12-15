@@ -2,6 +2,7 @@ from . import (
     hr_employee,
     inventory_asset,
     inventory_asset_history,
+    inventory_asset_identifier,
     inventory_asset_maintenance,
     inventory_asset_maintenance_line,
     inventory_category,
