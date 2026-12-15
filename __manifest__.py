@@ -20,6 +20,7 @@ Long description of module's purpose
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
         "views/templates.xml",
+        "views/inventory_category_views.xml",
         "views/views.xml",
         "views/cron.xml",
         "views/employee_view_extension.xml",
