@@ -23,6 +23,7 @@ Long description of module's purpose
         "views/inventory_category_views.xml",
         "views/inventory_subcategory_views.xml",
         "views/inventory_location_views.xml",
+        "views/plans_asset_views.xml",
         "views/inventory_asset_maintenance_views.xml",
         "views/views.xml",
         "views/cron.xml",
