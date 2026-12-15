@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 
 
 class InventorySubcategory(models.Model):
@@ -32,10 +32,7 @@ class InventorySubcategory(models.Model):
 
     def unlink(self):
         for record in self:
-            # Verificar si hay activos vinculados a esta subcategoría, incluidos los archivados
-            assets = self.env["inventory.asset"].with_context(active_test=False).search([("subcategoria_id", "=", record.id)], limit=1)
-            if assets:
-                raise UserError(f"No puedes eliminar la subcategoría '{record.nombre}' porque tiene activos asociados.")
+            self.env["inventory.asset"]._check_not_in_use([("subcategoria_id", "=", record.id)], f"la subcategoría '{record.nombre}'")
         return super().unlink()
 
     @api.constrains("categoria_id")

@@ -30,20 +30,27 @@ class InventoryAsset(models.Model):
     # ==========================================
     # CAMPOS RELACIONALES (Sustituyen a las listas fijas)
     # ==========================================
-    categoria_id = fields.Many2one("inventory.category", string="Categoría", tracking=True)
+    categoria_id = fields.Many2one("inventory.category", string="Categoría", tracking=True, ondelete="restrict")
     subcategoria_id = fields.Many2one(
         "inventory.subcategory",
         string="Subcategoría",
         tracking=True,
         domain="[('categoria_id', '=', categoria_id)]",
+        ondelete="restrict",
     )
-    ubicacion_id = fields.Many2one("inventory.location", string="Localización", tracking=True)
+    ubicacion_id = fields.Many2one("inventory.location", string="Localización", tracking=True, ondelete="restrict")
 
     @api.onchange("categoria_id")
     def _onchange_categoria_id(self):
         """Clear subcategory when category changes"""
         if self.categoria_id:
             self.subcategoria_id = False
+
+    @api.model
+    def _check_not_in_use(self, domain, name):
+        """Impide eliminar un dato maestro con activos vinculados, incluidos los archivados"""
+        if self.with_context(active_test=False).search_count(domain, limit=1):
+            raise UserError(f"No puedes eliminar {name} porque tiene activos asociados.")
 
     def action_archive(self):
         for record in self:

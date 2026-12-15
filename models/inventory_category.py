@@ -1,5 +1,4 @@
 from odoo import fields, models
-from odoo.exceptions import UserError
 
 
 class InventoryCategory(models.Model):
@@ -19,10 +18,7 @@ class InventoryCategory(models.Model):
 
     def unlink(self):
         for record in self:
-            # Verificar si hay activos vinculados, incluidos los archivados y los que
-            # usan una de sus subcategorías (se borrarían en cascada)
+            # También los activos que usan una de sus subcategorías, que se borrarían en cascada
             domain = ["|", ("categoria_id", "=", record.id), ("subcategoria_id.categoria_id", "=", record.id)]
-            assets = self.env["inventory.asset"].with_context(active_test=False).search(domain, limit=1)
-            if assets:
-                raise UserError(f"No puedes eliminar la categoría '{record.nombre}' porque tiene activos asociados.")
+            self.env["inventory.asset"]._check_not_in_use(domain, f"la categoría '{record.nombre}'")
         return super(InventoryCategory, self).unlink()
