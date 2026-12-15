@@ -1,0 +1,67 @@
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+
+class InventoryAssetMaintenance(models.Model):
+    _name = "inventory.asset.maintenance"
+    _description = "Instancia de Mantenimiento de Activo"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _order = "fecha_inicio desc"
+
+    asset_id = fields.Many2one("inventory.asset", string="Activo", required=True, ondelete="cascade")
+    plan_id = fields.Many2one("plans.asset", string="Plan Original")
+
+    fecha_inicio = fields.Date(string="Fecha de Inicio", default=fields.Date.today(), tracking=True)
+    fecha_fin = fields.Date(string="Fecha de Finalización", readonly=True, tracking=True)
+
+    notas_generales = fields.Text(string="Notas Generales", tracking=True)
+
+    state = fields.Selection(
+        [("in_progress", "En Proceso"), ("done", "Realizado")],
+        string="Estado",
+        default="in_progress",
+        tracking=True,
+    )
+
+    checklist_line_ids = fields.One2many("inventory.asset.maintenance.line", "maintenance_id", string="Checklist")
+
+    display_name = fields.Char(compute="_compute_display_name")
+
+    @api.depends("asset_id", "plan_id", "fecha_inicio")
+    def _compute_display_name(self):
+        for rec in self:
+            plan_name = rec.plan_id.nombre if rec.plan_id else "Mantenimiento"
+            rec.display_name = f"{plan_name} - {rec.asset_id.nombre} ({rec.fecha_inicio})"
+
+    def _check_not_closed(self):
+        """Un mantenimiento finalizado solo lo puede alterar un administrador de Odoo"""
+        if any(record.state == "done" for record in self) and not self.env.user.has_group("base.group_erp_manager"):
+            raise UserError("No puedes modificar un mantenimiento que ya ha sido finalizado. Contacta con tu administrador.")
+
+    def write(self, vals):
+        # Las notas se pueden completar después del cierre: quedan registradas en el chatter
+        if {"state", "asset_id", "plan_id", "fecha_inicio", "fecha_fin"} & vals.keys():
+            self._check_not_closed()
+        if "notas_generales" in vals:
+            for record in self:
+                old_note = record.notas_generales or "vacio"
+                new_note = vals["notas_generales"] or "vacio"
+                msg = f"Notas Generales cambiadas de '{old_note}' a '{new_note}'"
+
+                # Post to THIS record chatter
+                record._message_log(body=msg)
+
+                # Post to asset record
+                if record.asset_id:
+                    asset_msg = f"Mantenimiento ({record.display_name}): {msg}"
+                    record.asset_id._message_log(body=asset_msg)
+        return super(InventoryAssetMaintenance, self).write(vals)
+
+    def unlink(self):
+        for record in self:
+            if record.state == "done" and not self.env.user.has_group("base.group_erp_manager"):
+                raise UserError("No puedes eliminar un registro de mantenimiento que ya ha sido finalizado. Contacta con tu administrador.")
+        # Liberar los activos: sin esto quedarían "En proceso" sin mantenimiento que finalizar
+        assets = self.env["inventory.asset"].with_context(active_test=False).search([("mantenimiento_activo_id", "in", self.ids)])
+        assets.write({"estado_mantenimiento_proceso": "no_iniciado", "mantenimiento_activo_id": False})
+        return super(InventoryAssetMaintenance, self).unlink()
