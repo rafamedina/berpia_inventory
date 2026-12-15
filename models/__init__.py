@@ -1,6 +1,7 @@
 from . import (
     hr_employee,
     inventory_asset,
+    inventory_asset_assignment,
     inventory_asset_history,
     inventory_asset_identifier,
     inventory_asset_maintenance,
