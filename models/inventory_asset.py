@@ -3,6 +3,12 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class InventoryAsset(models.Model):
+    """Activo de la empresa: equipo, aplicación, instalación, documento, etc.
+
+    Es el modelo principal del módulo. Este archivo contiene los datos generales, la clasificación,
+    el alta, la baja y el borrado. El resto está en los demás archivos inventory_asset_*.py.
+    """
+
     _name = "inventory.asset"
     _description = "Inventario de Activos"
     _inherit = ["mail.thread", "mail.activity.mixin"]

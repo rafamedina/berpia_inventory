@@ -3,6 +3,11 @@ from odoo.exceptions import UserError
 
 
 class InventoryLocation(models.Model):
+    """Lugar físico o lógico donde está el activo (oficina, almacén, nube...).
+
+    Su código forma parte del ID estandarizado del activo.
+    """
+
     _name = "inventory.location"
     _description = "Localización de Activo"
     _rec_name = "nombre"

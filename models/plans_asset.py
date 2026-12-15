@@ -2,6 +2,11 @@ from odoo import api, fields, models
 
 
 class PlansAsset(models.Model):
+    """Plan de mantenimiento: plantilla con la periodicidad, las tareas y los avisos.
+
+    Se asigna a los activos de una subcategoría. Cada mantenimiento iniciado copia sus tareas.
+    """
+
     _name = "plans.asset"
     _description = "Planes de Mantenimiento"
     _rec_name = "nombre"

@@ -2,6 +2,11 @@ from odoo import api, fields, models
 
 
 class InventoryAssetHistory(models.Model):
+    """Registro de cada cambio de responsable o propietario de un activo, cuando es un empleado.
+
+    Se crea automáticamente y es de solo lectura. Conserva el nombre aunque se elimine el empleado.
+    """
+
     _name = "inventory.asset.history"
     _description = "Historial de Asignaciones de Activos"
     _order = "date desc, id desc"

@@ -2,6 +2,11 @@ from odoo import api, fields, models
 
 
 class InventoryAssetMaintenanceLine(models.Model):
+    """Tarea del checklist de un mantenimiento, con sus notas y su foto de evidencia.
+
+    Se copia de las tareas del plan al iniciar el mantenimiento.
+    """
+
     _name = "inventory.asset.maintenance.line"
     _description = "Línea de Checklist de Mantenimiento"
     _inherit = ["mail.thread", "mail.activity.mixin"]

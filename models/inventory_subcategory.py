@@ -3,6 +3,11 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class InventorySubcategory(models.Model):
+    """Tipo de activo dentro de una categoría (portátil, servidor, router...).
+
+    Su código forma parte del ID estandarizado y determina qué planes de mantenimiento se pueden asignar.
+    """
+
     _name = "inventory.subcategory"
     _description = "Subcategoría de Activo"
     _rec_name = "nombre"

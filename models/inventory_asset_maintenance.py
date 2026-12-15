@@ -3,6 +3,12 @@ from odoo.exceptions import UserError
 
 
 class InventoryAssetMaintenance(models.Model):
+    """Mantenimiento concreto realizado, o en curso, sobre un activo.
+
+    Se crea al iniciar el mantenimiento, a partir del plan asignado. Una vez finalizado queda como
+    historial y solo un administrador de Odoo puede reabrirlo o eliminarlo.
+    """
+
     _name = "inventory.asset.maintenance"
     _description = "Instancia de Mantenimiento de Activo"
     _inherit = ["mail.thread", "mail.activity.mixin"]

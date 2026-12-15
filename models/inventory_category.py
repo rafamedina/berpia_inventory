@@ -3,6 +3,11 @@ from odoo.exceptions import UserError
 
 
 class InventoryCategory(models.Model):
+    """Categoría de activos (equipos, aplicaciones, instalaciones...).
+
+    Es el primer nivel de clasificación. Su código forma parte del ID estandarizado del activo.
+    """
+
     _name = "inventory.category"
     _description = "Categoría de Activo"
     _rec_name = "nombre"
