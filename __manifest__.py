@@ -27,7 +27,7 @@ Long description of module's purpose
         "views/inventory_asset_maintenance_views.xml",
         "views/inventory_asset_views.xml",
         "views/hr_employee_views.xml",
-        "views/views.xml",
+        "views/menus.xml",
         "views/cron.xml",
     ],
     # only loaded in demonstration mode
