@@ -1,5 +1,4 @@
-from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo import fields, models
 
 
 class InventorySubcategory(models.Model):
@@ -18,25 +17,7 @@ class InventorySubcategory(models.Model):
     descripcion = fields.Text(string="Descripción")
     categoria_id = fields.Many2one("inventory.category", string="Categoría", required=True, ondelete="cascade")
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            if not vals.get("categoria_id"):
-                raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
-        return super(InventorySubcategory, self).create(vals_list)
-
-    def write(self, vals):
-        if "categoria_id" in vals and not vals.get("categoria_id"):
-            raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
-        return super(InventorySubcategory, self).write(vals)
-
     def unlink(self):
         for record in self:
             self.env["inventory.asset"]._check_not_in_use([("subcategoria_id", "=", record.id)], f"la subcategoría '{record.nombre}'")
         return super().unlink()
-
-    @api.constrains("categoria_id")
-    def _check_categoria_id(self):
-        for record in self:
-            if not record.categoria_id:
-                raise ValidationError("La subcategoría debe estar vinculada a una categoría.")
