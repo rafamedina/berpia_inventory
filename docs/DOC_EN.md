@@ -69,7 +69,7 @@ The Standardized ID (`identificador_final`) is a computed field stored in the da
 
 If you need to modify this structure (for example, to add a Department code):
 
-1.  **Locate the method**: Find `_compute_identificador_final` in `models/models.py`.
+1.  **Locate the method**: Find `_compute_identificador_final` in `models/inventory_asset_identifier.py`.
 2.  **Update the Dependency**: Add the new field to the `@api.depends` decorator so Odoo knows when to recalculate the ID.
 3.  **Apply the Logic**: Update the string formatting.
 
@@ -108,6 +108,20 @@ Technical dictionary for developers.
 | `plans.asset`                 | Maintenance template.              | `periodicidad`, `tarea_ids`                           |
 | `inventory.asset.maintenance` | Instance of a maintenance work.    | `state`, `checklist_line_ids`                         |
 | `hr.employee`                 | Odoo standard employee (Extended). | `current_responsible_asset_ids`                       |
+
+### Code Structure
+
+Each model has its own file in `models/` and its views in `views/<model>_views.xml`. The asset (`inventory.asset`) is split by responsibility:
+
+| File                                  | Contents                                                        |
+| :------------------------------------ | :-------------------------------------------------------------- |
+| `inventory_asset.py`                  | General data, classification, creation, archiving and deletion. |
+| `inventory_asset_assignment.py`       | Responsible and owner.                                          |
+| `inventory_asset_identifier.py`       | Standardized ID and QR code.                                    |
+| `inventory_asset_maintenance_flow.py` | Maintenance planning, start and finish.                         |
+| `inventory_asset_alerts.py`           | Alerts created by the scheduled job.                            |
+
+Menus are in `views/menus.xml` and the label report is in `report/asset_label_report.xml`.
 
 ### Security & Permissions
 

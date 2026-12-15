@@ -69,7 +69,7 @@ El ID Estandarizado (`identificador_final`) es un campo calculado almacenado en 
 
 Si necesitas modificar esta estructura (por ejemplo, para añadir un código de Departamento):
 
-1.  **Localiza el método**: Busca `_compute_identificador_final` en `models/models.py`.
+1.  **Localiza el método**: Busca `_compute_identificador_final` en `models/inventory_asset_identifier.py`.
 2.  **Actualiza la Dependencia**: Añade el nuevo campo al decorador `@api.depends` para que Odoo sepa cuándo recalcular el ID.
 3.  **Aplica la Lógica**: Actualiza el formateo de la cadena.
 
@@ -108,6 +108,20 @@ Diccionario técnico para desarrolladores.
 | `plans.asset`                 | Plantilla de mantenimiento.               | `periodicidad`, `tarea_ids`                           |
 | `inventory.asset.maintenance` | Instancia de un trabajo de mantenimiento. | `state`, `checklist_line_ids`                         |
 | `hr.employee`                 | Empleado estándar de Odoo (Extendido).    | `current_responsible_asset_ids`                       |
+
+### Estructura del Código
+
+Cada modelo tiene su archivo en `models/` y sus vistas en `views/<modelo>_views.xml`. El activo (`inventory.asset`) se reparte por responsabilidades:
+
+| Archivo                               | Contenido                                             |
+| :------------------------------------ | :---------------------------------------------------- |
+| `inventory_asset.py`                  | Datos generales, clasificación, alta, baja y borrado. |
+| `inventory_asset_assignment.py`       | Responsable y propietario.                            |
+| `inventory_asset_identifier.py`       | ID estandarizado y código QR.                         |
+| `inventory_asset_maintenance_flow.py` | Planificación, inicio y cierre del mantenimiento.     |
+| `inventory_asset_alerts.py`           | Avisos que genera la tarea programada.                |
+
+Los menús están en `views/menus.xml` y el informe de etiqueta en `report/asset_label_report.xml`.
 
 ### Seguridad y Permisos
 
