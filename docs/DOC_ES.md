@@ -116,7 +116,7 @@ Cada modelo tiene su archivo en `models/` y sus vistas en `views/<modelo>_views.
 | Archivo                               | Contenido                                             |
 | :------------------------------------ | :---------------------------------------------------- |
 | `inventory_asset.py`                  | Datos generales, clasificación, alta, baja y borrado. |
-| `inventory_asset_assignment.py`       | Responsable y propietario.                            |
+| `inventory_asset_assignment.py`       | Responsable, propietario y registro en el historial.  |
 | `inventory_asset_identifier.py`       | ID estandarizado y código QR.                         |
 | `inventory_asset_maintenance_flow.py` | Planificación, inicio y cierre del mantenimiento.     |
 | `inventory_asset_alerts.py`           | Avisos que genera la tarea programada.                |

@@ -53,21 +53,12 @@ class InventoryAsset(models.Model):
             raise UserError(f"No puedes eliminar {name} porque tiene activos asociados.")
 
     def action_archive(self):
-        for record in self:
-            if record.tipo_propietario == "empleado" and record.propietario_empleado_id:
-                raise UserError(f"⛔ No puedes dar de baja '{record.nombre}' porque todavía pertenece a {record.propietario_empleado_id.name}.")
-            elif record.tipo_propietario == "departamento" and record.propietario_departamento_id:
-                raise UserError(
-                    f"⛔ No puedes dar de baja '{record.nombre}' porque pertenece al departamento de {record.propietario_departamento_id.name}."
-                )
+        self._check_no_owner("dar de baja")
         return super(InventoryAsset, self).action_archive()
 
     def unlink(self):
+        self._check_no_owner("eliminar")
         for record in self:
-            if record.tipo_propietario == "empleado" and record.propietario_empleado_id:
-                raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque tiene un propietario asignado.")
-            elif record.tipo_propietario == "departamento" and record.propietario_departamento_id:
-                raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque tiene un departamento asignado.")
             if (record.history_ids or record.mantenimiento_history_ids) and not self.env.user.has_group("base.group_erp_manager"):
                 raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque se perdería su historial. Archívalo en su lugar.")
         return super(InventoryAsset, self).unlink()
@@ -91,62 +82,4 @@ class InventoryAsset(models.Model):
         for record in records:
             record._compute_identificador_final()
 
-            # Registro inicial en el historial si hay empleados asignados al crear
-            if record.responsable_empleado_id:
-                self.env["inventory.asset.history"].sudo().create(
-                    {
-                        "asset_id": record.id,
-                        "new_employee_id": record.responsable_empleado_id.id,
-                        "role": "responsible",
-                        "date": fields.Date.today(),
-                    }
-                )
-            if record.propietario_empleado_id:
-                self.env["inventory.asset.history"].sudo().create(
-                    {
-                        "asset_id": record.id,
-                        "new_employee_id": record.propietario_empleado_id.id,
-                        "role": "owner",
-                        "date": fields.Date.today(),
-                    }
-                )
-
         return records
-
-    def write(self, vals):
-        """
-        Sobrescribimos write para capturar cambios en el responsable y propietario
-        y registrarlos en el historial de trazabilidad.
-        """
-        for record in self:
-            # Detectar cambio de responsable
-            if "responsable_empleado_id" in vals:
-                old_id = record.responsable_empleado_id.id
-                new_id = vals.get("responsable_empleado_id")
-                if old_id != new_id:
-                    self.env["inventory.asset.history"].sudo().create(
-                        {
-                            "asset_id": record.id,
-                            "old_employee_id": old_id,
-                            "new_employee_id": new_id,
-                            "role": "responsible",
-                            "date": fields.Date.today(),
-                        }
-                    )
-
-            # Detectar cambio de propietario
-            if "propietario_empleado_id" in vals:
-                old_id = record.propietario_empleado_id.id
-                new_id = vals.get("propietario_empleado_id")
-                if old_id != new_id:
-                    self.env["inventory.asset.history"].sudo().create(
-                        {
-                            "asset_id": record.id,
-                            "old_employee_id": old_id,
-                            "new_employee_id": new_id,
-                            "role": "owner",
-                            "date": fields.Date.today(),
-                        }
-                    )
-
-        return super(InventoryAsset, self).write(vals)

@@ -1,8 +1,15 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+# Campos cuyos cambios se guardan en el historial de asignaciones, y el rol con que se registran
+ASSIGNMENT_ROLES = {
+    "responsable_empleado_id": "responsible",
+    "propietario_empleado_id": "owner",
+}
 
 
 class InventoryAsset(models.Model):
-    """Responsable y propietario del activo."""
+    """Responsable y propietario del activo, con el registro de sus cambios en el historial."""
 
     _inherit = "inventory.asset"
 
@@ -49,3 +56,42 @@ class InventoryAsset(models.Model):
                 record.propietario_display = record.propietario_departamento_id.name
             else:
                 record.propietario_display = "Sin asignar"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        assets = super().create(vals_list)
+        for asset in assets:
+            for field_name, role in ASSIGNMENT_ROLES.items():
+                if asset[field_name]:
+                    asset._log_assignment(role, False, asset[field_name].id)
+        return assets
+
+    def write(self, vals):
+        for asset in self:
+            for field_name, role in ASSIGNMENT_ROLES.items():
+                if field_name in vals and asset[field_name].id != vals[field_name]:
+                    asset._log_assignment(role, asset[field_name].id, vals[field_name])
+        return super().write(vals)
+
+    def _log_assignment(self, role, old_employee_id, new_employee_id):
+        """Añade un cambio al historial, que es de solo lectura para los usuarios"""
+        self.ensure_one()
+        self.env["inventory.asset.history"].sudo().create(
+            {
+                "asset_id": self.id,
+                "old_employee_id": old_employee_id,
+                "new_employee_id": new_employee_id,
+                "role": role,
+                "date": fields.Date.today(),
+            }
+        )
+
+    def _check_no_owner(self, action):
+        """Impide dar de baja o eliminar un activo que todavía tiene propietario"""
+        for asset in self:
+            if asset.tipo_propietario == "empleado" and asset.propietario_empleado_id:
+                raise UserError(f"⛔ No puedes {action} '{asset.nombre}' porque todavía pertenece a {asset.propietario_empleado_id.name}.")
+            if asset.tipo_propietario == "departamento" and asset.propietario_departamento_id:
+                raise UserError(
+                    f"⛔ No puedes {action} '{asset.nombre}' porque pertenece al departamento de {asset.propietario_departamento_id.name}."
+                )

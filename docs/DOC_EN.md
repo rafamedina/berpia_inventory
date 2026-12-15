@@ -116,7 +116,7 @@ Each model has its own file in `models/` and its views in `views/<model>_views.x
 | File                                  | Contents                                                        |
 | :------------------------------------ | :-------------------------------------------------------------- |
 | `inventory_asset.py`                  | General data, classification, creation, archiving and deletion. |
-| `inventory_asset_assignment.py`       | Responsible and owner.                                          |
+| `inventory_asset_assignment.py`       | Responsible, owner and logging of their changes.                |
 | `inventory_asset_identifier.py`       | Standardized ID and QR code.                                    |
 | `inventory_asset_maintenance_flow.py` | Maintenance planning, start and finish.                         |
 | `inventory_asset_alerts.py`           | Alerts created by the scheduled job.                            |
