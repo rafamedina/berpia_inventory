@@ -1,3 +1,5 @@
+"""Duplicado de planes con sus tareas y avisos."""
+
 from odoo.tests import common
 
 

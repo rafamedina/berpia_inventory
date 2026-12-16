@@ -1,3 +1,5 @@
+"""Ciclo de mantenimiento y avisos al responsable."""
+
 from datetime import date, timedelta
 
 from odoo import fields

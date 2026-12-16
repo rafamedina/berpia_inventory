@@ -1,3 +1,5 @@
+"""Carga los tests del módulo."""
+
 from . import (
     test_asset_qr,
     test_asset_traceability,

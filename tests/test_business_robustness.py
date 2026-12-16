@@ -1,3 +1,5 @@
+"""Reglas básicas: no borrar datos en uso, ID único y mantenimientos finalizados."""
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 

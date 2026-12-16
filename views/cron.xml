@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tarea programada que revisa las fechas de mantenimiento y genera los avisos. -->
 <odoo>
     <data noupdate="1">
         <record id="ir_cron_check_maintenance" model="ir.cron">

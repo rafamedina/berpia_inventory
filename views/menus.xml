@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Menús del módulo: Operaciones, Mantenimiento y Configuración. -->
 <odoo>
     <menuitem id="menu_inventory_root" name="Gestión de Activos" sequence="10" groups="Inventario.group_inventory_admin"/>
     <menuitem id="menu_operations" name="Operaciones" parent="menu_inventory_root" sequence="1"/>

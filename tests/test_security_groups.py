@@ -1,3 +1,5 @@
+"""Acceso al módulo solo con el rol "Administrador Inventario"."""
+
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 

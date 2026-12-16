@@ -1,3 +1,4 @@
+# Configuración de Ruff, que revisa y formatea el código Python.
 [tool.ruff]
 # Nivel de compatibilidad con Odoo 18 (Python 3.12)
 target-version = "py312"

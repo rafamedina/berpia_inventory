@@ -1,3 +1,5 @@
+"""Relación entre categorías y subcategorías."""
+
 from odoo.exceptions import ValidationError
 from odoo.tests import common
 

@@ -1,3 +1,5 @@
+"""Protección del historial, de los mantenimientos cerrados y de los datos maestros."""
+
 from datetime import date
 
 from odoo.exceptions import AccessError, UserError

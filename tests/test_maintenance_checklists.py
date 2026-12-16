@@ -1,3 +1,5 @@
+"""Inicio y fin de un mantenimiento, con su checklist."""
+
 from datetime import date
 
 from odoo.tests import common

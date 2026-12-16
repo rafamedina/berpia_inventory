@@ -1,3 +1,5 @@
+"""El QR aparece en la etiqueta y no en la cabecera del formulario."""
+
 from odoo.tests import common, tagged
 
 

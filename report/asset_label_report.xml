@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Etiqueta del activo en PDF, con su código QR: formato de papel, plantilla y acción de imprimir. -->
 <odoo>
     <data>
         <!-- Formato de papel A4 estándar para evitar reescalados -->

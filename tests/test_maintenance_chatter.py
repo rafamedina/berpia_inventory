@@ -1,3 +1,5 @@
+"""Registro en el chatter de los cambios de un mantenimiento."""
+
 from odoo import fields
 from odoo.tests import common
 

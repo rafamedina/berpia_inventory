@@ -1,3 +1,5 @@
+"""Botón de activos en la ficha del empleado."""
+
 from odoo.tests import common, tagged
 
 

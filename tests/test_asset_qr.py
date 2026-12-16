@@ -1,3 +1,5 @@
+"""Código QR del activo y etiqueta en PDF."""
+
 from odoo.tests.common import TransactionCase
 
 

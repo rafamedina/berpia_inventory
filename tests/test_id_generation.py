@@ -1,3 +1,5 @@
+"""Generación de los identificadores de planes y activos."""
+
 from odoo.tests import common
 
 

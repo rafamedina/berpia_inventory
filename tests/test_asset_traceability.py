@@ -1,3 +1,5 @@
+"""Historial de asignaciones de un activo y su relación con el empleado."""
+
 from odoo.tests import common
 
 

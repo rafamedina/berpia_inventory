@@ -1,3 +1,4 @@
+<!-- Rol "Administrador Inventario", el único con acceso al módulo. -->
 <odoo>
     <data>
         <record id="module_category_inventory" model="ir.module.category">

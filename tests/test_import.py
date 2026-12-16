@@ -1,3 +1,5 @@
+"""Creación de varios registros a la vez, campos calculados y restricciones de archivado y borrado."""
+
 from datetime import timedelta
 
 from odoo import fields
