@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mantenimientos de un activo: lista y formulario con su checklist. -->
 <odoo>
     <record id="view_inventory_asset_maintenance_tree" model="ir.ui.view">
         <field name="name">inventory.asset.maintenance.tree</field>

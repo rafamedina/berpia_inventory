@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Localizaciones de los activos: lista, formulario y acción. -->
 <odoo>
     <record id="view_inventory_location_tree" model="ir.ui.view">
         <field name="name">inventory.location.tree</field>

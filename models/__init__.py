@@ -1,3 +1,5 @@
+"""Carga los modelos. inventory_asset va antes que los archivos que lo amplían."""
+
 from . import (
     hr_employee,
     inventory_asset,

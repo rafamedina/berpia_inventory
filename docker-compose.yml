@@ -1,0 +1,41 @@
+# Entorno de desarrollo. Mismo funcionamiento que el de berpia-core.
+# Al arrancar crea la base de datos (si no existe) e instala y actualiza el módulo.
+#
+#   cp .env.example .env      # opcional: solo para cambiar puertos, versiones o nombres
+#   docker compose up -d      # http://localhost:8069 (admin/admin)
+
+name: ${PROJECT_NAME:-inventario-dev}
+
+services:
+  db:
+    image: postgres:${POSTGRES_VERSION:-16}
+    environment:
+      POSTGRES_USER: odoo #pragma: allowlist secret
+      POSTGRES_PASSWORD: odoo #pragma: allowlist secret
+      POSTGRES_DB: postgres
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:${ODOO_VERSION:-18}
+    depends_on:
+      - db
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    environment:
+      HOST: db #pragma: allowlist secret
+      USER: odoo #pragma: allowlist secret
+      PASSWORD: odoo #pragma: allowlist secret
+    volumes:
+      # La raíz del repo es el propio módulo: la carpeta debe llamarse "Inventario"
+      - .:/mnt/extra-addons/Inventario:z
+      - odoo-data:/var/lib/odoo
+    command:
+      odoo -d ${ODOO_DB:-inventario_dev} -i ${ODOO_MODULES:-Inventario} -u ${ODOO_MODULES:-Inventario}
+      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml
+
+volumes:
+  db-data:
+  odoo-data:

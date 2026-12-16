@@ -1,0 +1,5 @@
+# Archivos que no se suben al repositorio.
+.gemini/
+gha-creds-*.json
+__pycache__/
+.env

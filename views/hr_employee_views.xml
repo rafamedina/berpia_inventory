@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Empleados: ficha simplificada para el inventario, filtros de búsqueda y botón de activos en la ficha de RRHH. -->
 <odoo>
     <!-- Vista de formulario para el Inventario: conserva la cabecera estándar de Odoo pero simplifica el contenido -->
     <record id="view_employee_form_inventory_simple" model="ir.ui.view">

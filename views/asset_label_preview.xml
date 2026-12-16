@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Página web de la etiqueta, lista para imprimir. La muestra controllers/controllers.py. -->
 <odoo>
     <data>
         <!-- Plantilla de Vista Previa HTML (Para Escaneo de QR) -->

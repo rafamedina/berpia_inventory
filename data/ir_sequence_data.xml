@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Secuencias que numeran los planes de mantenimiento y los activos. -->
 <odoo>
     <data noupdate="1">
         <!-- Sequence for PlansAsset -->
