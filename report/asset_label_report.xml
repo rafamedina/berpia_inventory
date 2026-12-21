@@ -5,7 +5,7 @@
         <!-- Formato de papel A4 estándar para evitar reescalados -->
         <record id="paperformat_asset_label" model="report.paperformat">
             <field name="name">Etiqueta en A4 (Sin reescalado)</field>
-            <field name="default" eval="True"/>
+            <field name="default" eval="False"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
             <field name="page_width">0</field>
