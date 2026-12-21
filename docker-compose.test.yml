@@ -1,9 +1,4 @@
-# Tests en un entorno efímero, sin datos persistentes. Mismo funcionamiento que el de berpia-core.
-#
-#   docker compose -f docker-compose.test.yml up --abort-on-container-exit
-#   docker compose -f docker-compose.test.yml down -v
-
-name: ${PROJECT_NAME:-inventario-dev}-test
+name: ${PROJECT_NAME:-odoo-dev}-test
 
 services:
   db:
@@ -24,8 +19,8 @@ services:
       USER: odoo #pragma: allowlist secret
       PASSWORD: odoo #pragma: allowlist secret
     volumes:
-      - .:/mnt/extra-addons/Inventario:z
+      - .:/mnt/extra-addons:z
     command:
-      odoo -d test_db -i ${ODOO_MODULES:-Inventario} --load-language=es_ES,en_US --test-enable
-      --test-tags=${ODOO_TEST_TAGS:-/Inventario} --stop-after-init --log-level=test
+      odoo -d test_db -i ${ODOO_MODULES:-base} --load-language=es_ES,en_US --test-enable
+      --test-tags=${ODOO_TEST_TAGS:-/base} --stop-after-init --log-level=test
       --max-cron-threads=0

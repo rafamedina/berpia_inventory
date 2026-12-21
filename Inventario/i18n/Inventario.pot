@@ -1,0 +1,1605 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* Inventario
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261102\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 15:52+0000\n"
+"PO-Revision-Date: 2026-12-21 15:52+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/plans_alert.py:0
+msgid "%(amount)s %(unit)s before"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.report,print_report_name:Inventario.action_report_asset_label
+msgid "'Label_%s' % (object.identificador_final)"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid ""
+"* Mark each task as \"Done\" and upload a photo as evidence of the work "
+"done."
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,body_html:Inventario.mail_template_maintenance_alert
+msgid ""
+"<div style=\"margin:0px;padding:0px;font-size:14px;\">\n"
+"                <p>Hello <t t-out=\"object.responsable_aviso_id.name or ''\"/>,</p>\n"
+"                <p t-if=\"object.dias_hasta_mantenimiento == 0\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is\n"
+"                    <strong>today</strong>.\n"
+"                </p>\n"
+"                <p t-elif=\"object.dias_hasta_mantenimiento &gt; 0\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is in\n"
+"                    <strong><t t-out=\"object.dias_hasta_mantenimiento\"/> days</strong>, on\n"
+"                    <t t-out=\"format_date(object.proximo_mantenimiento) or ''\"/>.\n"
+"                </p>\n"
+"                <p t-else=\"\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is\n"
+"                    <strong><t t-out=\"-object.dias_hasta_mantenimiento\"/> days overdue</strong>.\n"
+"                    It was due on <t t-out=\"format_date(object.proximo_mantenimiento) or ''\"/>.\n"
+"                </p>\n"
+"                <p>\n"
+"                    <strong>ID:</strong>\n"
+"                    <t t-out=\"object.identificador_final or ''\"/>\n"
+"                </p>\n"
+"                <p>\n"
+"                    <strong>Maintenance plan:</strong>\n"
+"                    <t t-out=\"object.plan_id.nombre or ''\"/>\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,body_html:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"<div style=\"margin:0px;padding:0px;font-size:14px;\">\n"
+"                <p>Hello <t t-out=\"object.responsable_aviso_id.name or ''\"/>,</p>\n"
+"                <p t-if=\"object.dias_hasta_mantenimiento == 0\">\n"
+"                    You are responsible for an asset whose maintenance is\n"
+"                    <strong>today</strong>.\n"
+"                </p>\n"
+"                <p t-elif=\"object.dias_hasta_mantenimiento &gt; 0\">\n"
+"                    You are responsible for an asset whose maintenance is in\n"
+"                    <strong><t t-out=\"object.dias_hasta_mantenimiento\"/> days</strong>.\n"
+"                </p>\n"
+"                <p t-else=\"\">\n"
+"                    You are responsible for an asset whose maintenance is\n"
+"                    <strong><t t-out=\"-object.dias_hasta_mantenimiento\"/> days overdue</strong>.\n"
+"                </p>\n"
+"                <p>Ask the inventory administrator for the details.</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inherit_asset_label
+msgid "<span class=\"o_stat_text\">Assets</span>"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid ""
+"<span style=\"font-size: 20px; font-weight: bold;\">Asset maintenance</span>"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "ACTIVE maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_needaction
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_needaction
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__active
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__active
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__active
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__active
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__active
+msgid "Active"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_exception_decoration
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_exception_decoration
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_state
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_state
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_type_icon
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_type_icon
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__detalles_adicionales
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Additional details"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__notes
+msgid "Additional notes"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__alerta_ids
+msgid "Advance alerts"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Advance alerts (notifications)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__alerta_recurrente
+msgid "Alert every week if overdue"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__responsable_aviso_id
+msgid "Alert recipient"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_plans_alert
+msgid "Alert rules"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__valor
+msgid "Amount of time"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_category_form
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_location_form
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_form
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_search
+msgid "Archived"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Archived (decommissioned)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__asset_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__asset_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Asset"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Asset ID"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_asset_history
+msgid "Asset assignment history"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_category
+msgid "Asset category"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_asset
+#: model:ir.model,name:Inventario.model_inventory_asset
+msgid "Asset inventory"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_location
+msgid "Asset location"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_asset_maintenance
+msgid "Asset maintenance instance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.ui.menu,name:Inventario.menu_inventory_root
+msgid "Asset management"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_subcategory
+msgid "Asset subcategory"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_hr_employee__current_responsible_asset_ids
+msgid "Assets under their responsibility (current)"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Assigned assets (inventory)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_hr_employee__asset_history_ids
+msgid "Assigned assets history"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__history_ids
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Assignment history"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Assignment history (past and present)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__subcategoria_id
+msgid "Associated asset type"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__categoria_id
+msgid "Associated category"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_attachment_count
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_attachment_count
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,description:Inventario.mail_template_maintenance_alert
+msgid ""
+"Before the maintenance date, on the day and while it is overdue, to the "
+"responsible with the inventory role. Includes the asset details."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__15
+msgid "Biweekly"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_category
+#: model:ir.ui.menu,name:Inventario.menu_config_categories
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_category_tree
+msgid "Categories"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__categoria_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__categoria_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_category_form
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_search
+msgid "Category"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.module.category,description:Inventario.module_category_inventory
+msgid "Category for the asset inventory module."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__date
+msgid "Change date"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid "Check the plan '%(plan)s' for: %(asset)s. ID: %(id)s"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__checklist_line_ids
+msgid "Checklist"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Classification"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__codigo
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__codigo
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__codigo
+msgid "Code"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento_proceso__realizado
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset_maintenance__state__done
+msgid "Completed"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.ui.menu,name:Inventario.menu_configuration_root
+msgid "Configuration"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__create_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__create_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__create_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__create_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__create_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__mantenimiento_activo_id
+msgid "Current maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Current ownerships"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Current responsibilities"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/plans_alert.py:0
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_alert__unidad__days
+msgid "Days"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__dias_hasta_mantenimiento
+msgid "Days until maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_propietario__departamento
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_responsable__departamento
+msgid "Department"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__descripcion
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__descripcion
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__descripcion
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__descripcion
+msgid "Description"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Description and details"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__display_name
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__display_name
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__display_name
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__display_name
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__is_done
+msgid "Done"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "Email template restored: %s"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_mail_templates
+#: model:ir.ui.menu,name:Inventario.menu_config_mail_templates
+msgid "Email templates"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_hr_employee
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_propietario__empleado
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_responsable__empleado
+msgid "Employee"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Employee (traceability)"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Employee name"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_employee
+#: model:ir.ui.menu,name:Inventario.menu_inventory_employees
+msgid "Employees"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__fecha_fin
+msgid "End date"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Finish maintenance"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "First select a maintenance plan for this asset."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_follower_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_follower_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_partner_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_partner_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__activity_type_icon
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__activity_type_icon
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__periodicidad
+msgid "Frequency"
+msgstr ""
+
+#. module: Inventario
+#: model:res.groups,comment:Inventario.group_inventory_admin
+msgid "Full access to the inventory module."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__notas_generales
+msgid "General notes"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_maintenance_form
+msgid "General remarks"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_search
+msgid "Group by"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_filter_inherit_inventory
+msgid "Had assets historically"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__180
+msgid "Half-yearly"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__hardware
+msgid "Hardware"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Hardware and software"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__has_message
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__has_message
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_hr_employee__historical_asset_ids
+msgid "Historically linked assets"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__id
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__id
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__id
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__id
+msgid "ID"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "ID configuration"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_exception_icon
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_exception_icon
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__activity_exception_icon
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__activity_exception_icon
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__identificador
+msgid "Identifier"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__message_needaction
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__message_needaction
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__message_has_error
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__message_has_sms_error
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__message_has_error
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__message_has_sms_error
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__message_has_error
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__image
+msgid "Image / evidence"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "In maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento_proceso__en_proceso
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset_maintenance__state__in_progress
+msgid "In progress"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.ui.menu,name:Inventario.menu_asset_list
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_tree
+msgid "Inventory"
+msgstr ""
+
+#. module: Inventario
+#: model:res.groups,name:Inventario.group_inventory_admin
+msgid "Inventory administrator"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid "Inventory asset"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.module.category,name:Inventario.module_category_inventory
+msgid "Inventory management"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.server,name:Inventario.ir_cron_check_maintenance_ir_actions_server
+msgid "Inventory: check maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_is_follower
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_is_follower
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Job position"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid "Kind regards,<br/>"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__write_uid
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__write_date
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__write_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__write_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__write_date
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__ultimomantenimiento
+msgid "Last maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__ubicacion_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_location_form
+msgid "Location"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__localizacion
+msgid "Location (free text)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_location
+#: model:ir.ui.menu,name:Inventario.menu_config_locations
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_location_tree
+msgid "Locations"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Main configuration"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance.py:0
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__maintenance_id
+#: model:ir.ui.menu,name:Inventario.menu_maintenance_root
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_maintenance_form
+msgid "Maintenance"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_line.py:0
+msgid "Maintenance (%(maintenance)s): %(changes)s"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance.py:0
+msgid ""
+"Maintenance (%(maintenance)s): general notes changed from '%(old)s' to "
+"'%(new)s'"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid "Maintenance TODAY!"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_inventory_asset_maintenance_line
+msgid "Maintenance checklist line"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Maintenance dates"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "Maintenance email sent to %(name)s, without the asset details."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__mantenimiento_history_ids
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Maintenance history"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__plan_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Maintenance plan"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_plans_asset
+#: model:ir.model,name:Inventario.model_plans_asset
+msgid "Maintenance plans"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__estado_mantenimiento_proceso
+msgid "Maintenance process status"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model,name:Inventario.model_plans_task
+msgid "Maintenance tasks"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,name:Inventario.mail_template_maintenance_alert
+msgid "Maintenance: alert to the responsible"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,name:Inventario.mail_template_maintenance_alert_restricted
+msgid "Maintenance: alert without asset details"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_maintenance_tree
+msgid "Maintenances"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.actions.act_window,help:Inventario.action_inventory_employee
+msgid "Manage employees and their link to assets."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_has_error
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_has_error
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__30
+msgid "Monthly"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__my_activity_date_deadline
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__my_activity_date_deadline
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__nombre
+#: model:ir.model.fields,field_description:Inventario.field_inventory_category__nombre
+#: model:ir.model.fields,field_description:Inventario.field_inventory_location__nombre
+#: model:ir.model.fields,field_description:Inventario.field_inventory_subcategory__nombre
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__name
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
+msgid "Name"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__dias_hasta_mantenimiento
+msgid "Negative when the maintenance is overdue."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__new_employee_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "New employee"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__new_employee_name
+msgid "New employee (name)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_date_deadline
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_date_deadline
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_summary
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_summary
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_type_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_type_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__proximo_mantenimiento
+msgid "Next maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento__normal
+msgid "Normal"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento_proceso__no_iniciado
+msgid "Not started"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_line.py:0
+msgid "Notes of '%(task)s' changed from '%(old)s' to '%(new)s'"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_maintenance_form
+msgid "Notes on the overall result of the maintenance..."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Notify"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_needaction_counter
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_needaction_counter
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_hr_employee__asset_count
+msgid "Number of assets"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_has_error_counter
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_has_error_counter
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__message_needaction_counter
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__message_needaction_counter
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__message_has_error_counter
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__message_has_error_counter
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__version
+msgid "OS / app version"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__os
+msgid "Operating system"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.ui.menu,name:Inventario.menu_operations
+msgid "Operations"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__plan_id
+msgid "Original plan"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento__vencido
+msgid "Overdue"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Overdue alerts"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_hr_employee__current_owner_asset_ids
+msgid "Owned assets (current)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__propietario_display
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset_history__role__owner
+msgid "Owner"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__propietario_departamento_id
+msgid "Owner (department)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__propietario_empleado_id
+msgid "Owner (employee)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__tipo_propietario
+msgid "Owner type"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__plan_id
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__plan_id
+msgid "Plan"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__nombre
+msgid "Plan name"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.ui.menu,name:Inventario.menu_plans_list
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_tree
+msgid "Plans"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__old_employee_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Previous employee"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__old_employee_name
+msgid "Previous employee (name)"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Print ID"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.report,name:Inventario.action_report_asset_label
+msgid "Print ID label"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.asset_label_preview_template
+msgid "Printing... If the dialog does not appear, click"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__qr_code
+msgid "QR code"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__90
+msgid "Quarterly"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__notas
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Remarks"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid "Reminder: maintenance in %(days)s days"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__responsable_display
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset_history__role__responsible
+msgid "Responsible"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__responsable_departamento_id
+msgid "Responsible (department)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__responsable_empleado_id
+msgid "Responsible (employee)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__activity_user_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__activity_user_id
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Responsible and owner"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__tipo_responsable
+msgid "Responsible type"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__role
+msgid "Role"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__message_has_sms_error
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__message_has_sms_error
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,description:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"Same alert, to a responsible without the inventory role. It must not include"
+" the asset details: this person cannot see the asset."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_search
+msgid "Search subcategories"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__identificador_final
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__identificador_final
+msgid "Standardized ID"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__fecha_inicio
+msgid "Start date"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Start maintenance"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__estado_mantenimiento
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__state
+msgid "Status"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__activity_state
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__activity_state
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_subcategory
+#: model:ir.ui.menu,name:Inventario.menu_config_subcategories
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_tree
+msgid "Subcategories"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__subcategoria_id
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_form
+msgid "Subcategory"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__name
+msgid "Task"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Task checklist"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_task__name
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Task description"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Task list (checklist)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__checklist_activo_ids
+msgid "Tasks of the maintenance in progress"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_asset__tarea_ids
+msgid "Tasks to do"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "Technical details"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid "The code '%(code)s' cannot contain dots or spaces."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid "The code '%(code)s' is already in use."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_line.py:0
+msgid "The image of task '%(task)s' was updated"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid ""
+"The maintenance email was not sent: the sender or recipient email is "
+"missing."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "The maintenance email was not sent: the template no longer exists."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_identifier.py:0
+msgid "The standardized ID '%(id)s' is already used by another asset."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_subcategory.py:0
+msgid "The subcategory must be linked to a category."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid ""
+"The template \"%s\" had an error and the original was restored so the "
+"notification could be sent. Fix the error before editing it again."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_identifier.py:0
+msgid "The unique identifier '%(uuid)s' is already used by another asset."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "Time unit"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_maintenance_form
+msgid "Tracking checklist"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__tipo
+msgid "Type"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__activity_exception_decoration
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__activity_exception_decoration
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid "URGENT! Maintenance overdue by %(days)s days"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_assignment.py:0
+msgid "Unassigned"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_plans_asset__active
+msgid "Uncheck to decommission the plan"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__uuid_activo
+msgid "Unique identifier (UUID)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_plans_alert__unidad
+msgid "Unit"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__estado_mantenimiento__proximo
+msgid "Upcoming"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid "View in Berpia"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inherit_asset_label
+msgid "View this employee's asset profile"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__website_message_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__website_message_ids
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__website_message_ids
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance__website_message_ids
+#: model:ir.model.fields,help:Inventario.field_inventory_asset_maintenance_line__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__7
+msgid "Weekly"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/plans_alert.py:0
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_alert__unidad__weeks
+msgid "Weeks"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__responsable_aviso_id
+msgid ""
+"Who receives the maintenance alerts: the responsible employee or, if the "
+"responsible is a department, its manager."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_filter_inherit_inventory
+msgid "With assigned assets (owner)"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_employee_filter_inherit_inventory
+msgid "With assigned assets (responsible)"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__anio_inclusion
+msgid "Year of inclusion"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__365
+msgid "Yearly"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/hr_employee.py:0
+msgid "You are not allowed to filter employees by their inventory assets."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_alerts.py:0
+msgid ""
+"You are responsible for an asset with pending maintenance. Ask the inventory"
+" administrator for the details."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid "You cannot delete %(record)s because it has linked assets."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance.py:0
+msgid ""
+"You cannot delete a maintenance record that has already been finished. "
+"Contact your administrator."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance.py:0
+msgid ""
+"You cannot modify a maintenance that has already been finished. Contact your"
+" administrator."
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,subject:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"[Maintenance] Pending maintenance: {{ "
+"format_date(object.proximo_mantenimiento) }}"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,subject:Inventario.mail_template_maintenance_alert
+msgid ""
+"[Maintenance] {{ object.nombre }}: {{ "
+"format_date(object.proximo_mantenimiento) }}"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid "decommission"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid "delete"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_category__codigo
+msgid "e.g. APP, HW, NET..."
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_location__codigo
+msgid "e.g. BOA, ILAB, AWS..."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
+msgid "e.g. Main server"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_subcategory__codigo
+msgid "e.g. SRV, LAP, NVG..."
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.view_plans_asset_form
+msgid "e.g. Server review"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance.py:0
+#: code:addons/Inventario/models/inventory_asset_maintenance_line.py:0
+msgid "empty"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.asset_label_preview_template
+msgid "here"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_category.py:0
+msgid "the category '%(name)s'"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_location.py:0
+msgid "the location '%(name)s'"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_subcategory.py:0
+msgid "the subcategory '%(name)s'"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "ℹ️ Finishing maintenance with pending tasks."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "⚠️ There is already a maintenance in progress for this asset."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "⚠️ There is no maintenance in progress to finish."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_assignment.py:0
+msgid ""
+"⛔ You cannot %(action)s '%(asset)s' because it belongs to the %(department)s"
+" department."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_assignment.py:0
+msgid ""
+"⛔ You cannot %(action)s '%(asset)s' because it still belongs to %(owner)s."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset.py:0
+msgid ""
+"⛔ You cannot delete '%(asset)s' because its history would be lost. Archive "
+"it instead."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "✅ Maintenance process finished and recorded in the history."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "✅ Task completed. Next date: %(date)s"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_maintenance_flow.py:0
+msgid "🛠️ Maintenance started using the plan: %(plan)s"
+msgstr ""
