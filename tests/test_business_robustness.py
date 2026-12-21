@@ -67,6 +67,25 @@ class TestBusinessRobustness(TransactionCase):
                 )
                 self.Asset.flush_model()
 
+    def test_unique_asset_id_includes_archived(self):
+        """Un activo dado de baja conserva su ID: no se puede reutilizar."""
+        self.asset.action_archive()
+        self.asset.flush_recordset()
+
+        with self.assertRaises(ValidationError):
+            with self.env.cr.savepoint():
+                self.Asset.create(
+                    {
+                        "nombre": "Laptop Nueva",
+                        "categoria_id": self.cat.id,
+                        "subcategoria_id": self.subcat.id,
+                        "ubicacion_id": self.loc.id,
+                        "uuid_activo": self.asset.uuid_activo,
+                        "anio_inclusion": self.asset.anio_inclusion,
+                    }
+                )
+                self.Asset.flush_model()
+
     def test_restrict_done_maintenance_deletion(self):
         """No se debe permitir borrar mantenimientos en estado 'Hecho' por usuarios no-admin."""
         plan = self.env["plans.asset"].create(

@@ -23,7 +23,7 @@ class InventoryAssetHistory(models.Model):
         string="Rol",
         required=True,
     )
-    date = fields.Date(string="Fecha de Cambio", default=fields.Date.today(), required=True)
+    date = fields.Date(string="Fecha de Cambio", default=fields.Date.context_today, required=True)
 
     # No dependen de "employee_id.name" a propósito: se recalcularían, vacíos, al eliminar el empleado
     @api.depends("old_employee_id")
