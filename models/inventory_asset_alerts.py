@@ -53,6 +53,19 @@ class InventoryAsset(models.Model):
     def _create_maintenance_alert(self, user, summary):
         """Avisa al responsable. Si no tiene el rol de inventario, el aviso no incluye datos del activo."""
         self.ensure_one()
+        # Si la tarea programada se ejecuta más de una vez al día, no se repite el mismo aviso
+        already_sent = self.env["mail.activity"].search_count(
+            [
+                ("res_model", "=", self._name),
+                ("res_id", "=", self.id),
+                ("user_id", "=", user.id),
+                ("summary", "=", summary),
+                ("date_deadline", "=", self.proximo_mantenimiento),
+            ],
+            limit=1,
+        )
+        if already_sent:
+            return
         values = {
             "res_id": self.id,
             "res_model_id": self.env.ref("Inventario.model_inventory_asset").id,

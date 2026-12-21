@@ -78,6 +78,15 @@ class TestMaintenanceLifecycle(common.TransactionCase):
             "An alert activity should have been created for maintenance in 1 week",
         )
 
+    def test_maintenance_alert_not_duplicated(self):
+        """Si la tarea programada se ejecuta dos veces el mismo día, el aviso no se repite"""
+        self.asset.proximo_mantenimiento = date.today()
+        self.Asset.check_maintenance_dates()
+        self.Asset.check_maintenance_dates()
+
+        activities = self.env["mail.activity"].search([("res_id", "=", self.asset.id), ("res_model", "=", "inventory.asset")])
+        self.assertEqual(len(activities), 1)
+
     def test_maintenance_done_flow(self):
         """Test that action_maintenance_done updates dates correctly"""
         hoy = fields.Date.today()
