@@ -79,7 +79,10 @@ class HrEmployee(models.Model):
         action["res_id"] = self.id
         action["view_mode"] = "form"
         action["views"] = [
-            (self.env.ref("Inventario.view_employee_form_inventory_simple").id, "form")
+            (
+                self.env.ref("Inventario.view_employee_form_inventory_simple").id,
+                "form",
+            )
         ]
         return action
 
@@ -101,7 +104,7 @@ class HrEmployee(models.Model):
         ):
             for leaf in domain:
                 if (
-                    isinstance(leaf, (list, tuple))
+                    isinstance(leaf, list | tuple)
                     and str(leaf[0]).split(".")[0] in INVENTORY_EMPLOYEE_FIELDS
                 ):
                     raise AccessError(

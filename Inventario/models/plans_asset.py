@@ -12,9 +12,7 @@ class PlansAsset(models.Model):
     _description = "Planes de Mantenimiento"
     _rec_name = "nombre"
 
-    identificador = fields.Char(
-        string="Identificador", default="Nuevo", readonly=True, copy=False
-    )
+    identificador = fields.Char(default="Nuevo", readonly=True, copy=False)
     active = fields.Boolean(
         string="Activo", default=True, help="Desmarca para dar de baja el plan"
     )
@@ -40,7 +38,6 @@ class PlansAsset(models.Model):
             ("180", "Semestral"),
             ("365", "Anual"),
         ],
-        string="Periodicidad",
         required=True,
         default="30",
     )
@@ -66,7 +63,7 @@ class PlansAsset(models.Model):
         return super().create(vals_list)
 
     def copy_data(self, default=None):
-        """Añade el sufijo "(copy)" al nombre. Admite duplicar varios planes a la vez."""
+        """Añade el sufijo "(copy)" al nombre. Admite duplicar varios planes."""
         default = dict(default or {})
         vals_list = super().copy_data(default=default)
         if "nombre" not in default:

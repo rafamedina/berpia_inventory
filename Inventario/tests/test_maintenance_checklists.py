@@ -112,7 +112,7 @@ class TestMaintenanceChecklists(common.TransactionCase):
         self.assertTrue(instance.fecha_fin)
 
     def test_04_copy_asset_in_maintenance(self):
-        """Un activo duplicado no debe compartir el mantenimiento en curso del original"""
+        """Un activo duplicado no comparte el mantenimiento en curso del original"""
         asset = self.Asset.create(
             {
                 "nombre": "Laptop Original",

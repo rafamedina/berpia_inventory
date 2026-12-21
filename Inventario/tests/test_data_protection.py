@@ -7,7 +7,7 @@ from odoo.tests import common
 
 
 class TestDataProtection(common.TransactionCase):
-    """Protección del historial, de los mantenimientos cerrados y de los datos maestros"""
+    """Protección del historial, los mantenimientos cerrados y los datos maestros"""
 
     def setUp(self):
         super().setUp()
@@ -83,7 +83,7 @@ class TestDataProtection(common.TransactionCase):
             asset.unlink()
 
     def test_asset_deletion_still_possible(self):
-        """Sin historial lo borra el rol; con historial, solo un administrador de Odoo"""
+        """Sin historial lo borra el rol; con historial, solo un admin. de Odoo"""
         unused_asset = self._create_asset()
         unused_asset.unlink()
         self.assertFalse(unused_asset.exists())

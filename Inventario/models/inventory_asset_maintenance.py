@@ -27,7 +27,7 @@ class InventoryAssetMaintenance(models.Model):
         string="Fecha de Finalización", readonly=True, tracking=True
     )
 
-    notas_generales = fields.Text(string="Notas Generales", tracking=True)
+    notas_generales = fields.Text(tracking=True)
 
     state = fields.Selection(
         [("in_progress", "En Proceso"), ("done", "Realizado")],
@@ -73,7 +73,10 @@ class InventoryAssetMaintenance(models.Model):
             for record in self:
                 old_note = record.notas_generales or "vacio"
                 new_note = vals["notas_generales"] or "vacio"
-                msg = f"Mantenimiento ({record.display_name}): Notas Generales cambiadas de '{old_note}' a '{new_note}'"
+                msg = (
+                    f"Mantenimiento ({record.display_name}): Notas Generales "
+                    f"cambiadas de '{old_note}' a '{new_note}'"
+                )
                 record.asset_id._message_log(body=msg)
         return super().write(vals)
 

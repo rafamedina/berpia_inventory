@@ -13,7 +13,7 @@ class InventoryCategory(models.Model):
     _rec_name = "nombre"
 
     active = fields.Boolean(string="Activo", default=True)
-    nombre = fields.Char(string="Nombre", required=True)
+    nombre = fields.Char(required=True)
     codigo = fields.Char(string="Código", required=True, help="Ej: APP, HW, NET...")
     descripcion = fields.Text(string="Descripción")
 

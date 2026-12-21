@@ -1,4 +1,7 @@
-"""Creación de varios registros a la vez, campos calculados y restricciones de archivado y borrado."""
+"""Creación de varios registros a la vez y campos calculados.
+
+También las restricciones de archivado y borrado.
+"""
 
 from datetime import timedelta
 

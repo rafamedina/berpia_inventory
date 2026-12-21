@@ -1,3 +1,5 @@
+# El modelo se reparte a propósito en varios archivos inventory_asset_*.py, por temas
+# pylint: disable=consider-merging-classes-inherited
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 

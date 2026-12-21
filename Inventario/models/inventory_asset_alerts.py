@@ -1,3 +1,5 @@
+# El modelo se reparte a propósito en varios archivos inventory_asset_*.py, por temas
+# pylint: disable=consider-merging-classes-inherited
 from datetime import date
 
 from odoo import api, models
@@ -89,13 +91,15 @@ class InventoryAsset(models.Model):
         }
         if user.has_group("Inventario.group_inventory_admin"):
             values["note"] = (
-                f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. ID: {self.identificador_final}"
+                f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. "
+                f"ID: {self.identificador_final}"
             )
             self.env["mail.activity"].create(values)
             return
 
         values["note"] = (
-            "Eres responsable de un activo con mantenimiento pendiente. Consulta los detalles con el Administrador Inventario."
+            "Eres responsable de un activo con mantenimiento pendiente. Consulta los "
+            "detalles con el Administrador Inventario."
         )
         # La notificación estándar queda vinculada al activo y Odoo mostraría su nombre:
         # se omite (mail_activity_quick_update) y se envía una sin vincular

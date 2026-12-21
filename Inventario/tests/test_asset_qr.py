@@ -29,7 +29,7 @@ class TestAssetQR(TransactionCase):
         self.assertTrue(self.asset.qr_code, "El QR debería haberse generado")
 
     def test_ui_elements_in_view(self):
-        """Verificar que el QR NO está en la vista de formulario (se movió a etiquetas)."""
+        """El QR NO está en la vista de formulario (se movió a las etiquetas)."""
         view = self.env.ref("Inventario.view_inventory_asset_form")
         arch = view.arch
         self.assertNotIn(

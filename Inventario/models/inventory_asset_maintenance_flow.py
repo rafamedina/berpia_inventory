@@ -1,3 +1,5 @@
+# El modelo se reparte a propósito en varios archivos inventory_asset_*.py, por temas
+# pylint: disable=consider-merging-classes-inherited
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -87,7 +89,10 @@ class InventoryAsset(models.Model):
             asset.ultimomantenimiento = hoy
             asset.proximo_mantenimiento = hoy + timedelta(days=dias)
             asset._message_log(
-                body=f"✅ Tarea completada. Próxima fecha: {asset.proximo_mantenimiento}"
+                body=(
+                    "✅ Tarea completada. Próxima fecha: "
+                    f"{asset.proximo_mantenimiento}"
+                )
             )
             # Comparamos por registro y no por nombre, que cambia según versión e idioma
             activity_ids = asset.activity_ids.filtered(
@@ -183,5 +188,8 @@ class InventoryAsset(models.Model):
             )
 
             asset._message_log(
-                body="✅ Proceso de mantenimiento finalizado y registrado en el historial."
+                body=(
+                    "✅ Proceso de mantenimiento finalizado y registrado en el "
+                    "historial."
+                )
             )

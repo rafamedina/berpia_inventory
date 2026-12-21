@@ -1,3 +1,5 @@
+# El modelo se reparte a propósito en varios archivos inventory_asset_*.py, por temas
+# pylint: disable=consider-merging-classes-inherited
 import base64
 from io import BytesIO
 
@@ -92,7 +94,10 @@ class InventoryAsset(models.Model):
         for record in self:
             if record.id:
                 # URL de la ficha del producto en Odoo
-                url = f"{base_url}/web#id={record.id}&model=inventory.asset&view_type=form"
+                url = (
+                    f"{base_url}/web#id={record.id}&model=inventory.asset"
+                    "&view_type=form"
+                )
 
                 # Generación del código QR
                 qr = qrcode.QRCode(

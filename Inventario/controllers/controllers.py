@@ -1,4 +1,7 @@
-"""Página web para imprimir la etiqueta de un activo. La usan los QR de las primeras etiquetas."""
+"""Página web para imprimir la etiqueta de un activo.
+
+La usan los QR de las primeras etiquetas.
+"""
 
 from odoo import http
 from odoo.http import request

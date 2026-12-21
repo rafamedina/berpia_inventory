@@ -14,7 +14,7 @@ class InventorySubcategory(models.Model):
     _rec_name = "nombre"
 
     active = fields.Boolean(string="Activo", default=True)
-    nombre = fields.Char(string="Nombre", required=True)
+    nombre = fields.Char(required=True)
     codigo = fields.Char(string="Código", required=True, help="Ej: SRV, LAP, NVG...")
     descripcion = fields.Text(string="Descripción")
     categoria_id = fields.Many2one(

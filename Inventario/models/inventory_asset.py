@@ -16,14 +16,14 @@ class InventoryAsset(models.Model):
     _rec_name = "nombre"
 
     active = fields.Boolean(string="Activo", default=True, tracking=True)
-    nombre = fields.Char(string="Nombre", required=True, tracking=True)
+    nombre = fields.Char(required=True, tracking=True)
     descripcion = fields.Text(string="Descripción")
     detalles_adicionales = fields.Text(string="Detalles adicionales")
 
-    tipo = fields.Char(string="Tipo")
+    tipo = fields.Char()
     localizacion = fields.Char(string="Localización (Texto libre)")
 
-    hardware = fields.Char(string="Hardware")
+    hardware = fields.Char()
     os = fields.Char(string="Sistema Operativo")
     version = fields.Char(string="Versión S.O. / App")
     notas = fields.Text(string="Observaciones")

@@ -116,7 +116,7 @@ class TestSecurityGroups(TransactionCase):
         )
 
     def test_only_inventory_admin_has_access(self):
-        """Ningún modelo del módulo debe ser accesible sin el rol, ni siquiera para RRHH"""
+        """Ningún modelo del módulo es accesible sin el rol, ni siquiera para RRHH"""
         hr_manager = self.env["res.users"].create(
             {
                 "name": "HR Manager",

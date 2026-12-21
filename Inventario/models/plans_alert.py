@@ -13,7 +13,6 @@ class PlansAlert(models.Model):
     valor = fields.Integer(string="Cantidad de tiempo", required=True, default=1)
     unidad = fields.Selection(
         [("days", "Días"), ("weeks", "Semanas")],
-        string="Unidad",
         required=True,
         default="weeks",
     )
