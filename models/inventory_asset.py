@@ -47,6 +47,20 @@ class InventoryAsset(models.Model):
             self.subcategoria_id = False
 
     @api.model
+    def _check_codigo(self, records, scope_field=None):
+        """Valida el código de un dato maestro: forma parte del ID estandarizado, separado por puntos"""
+        for record in records:
+            if not record.codigo:
+                continue
+            if "." in record.codigo or any(char.isspace() for char in record.codigo):
+                raise ValidationError(f"El código '{record.codigo}' no puede contener puntos ni espacios.")
+            domain = [("codigo", "=", record.codigo), ("id", "!=", record.id)]
+            if scope_field:
+                domain.append((scope_field, "=", record[scope_field].id))
+            if record.with_context(active_test=False).search_count(domain, limit=1):
+                raise ValidationError(f"El código '{record.codigo}' ya está en uso.")
+
+    @api.model
     def _check_not_in_use(self, domain, name):
         """Impide eliminar un dato maestro con activos vinculados, incluidos los archivados"""
         if self.with_context(active_test=False).search_count(domain, limit=1):

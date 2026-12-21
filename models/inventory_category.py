@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class InventoryCategory(models.Model):
@@ -15,6 +15,11 @@ class InventoryCategory(models.Model):
     nombre = fields.Char(string="Nombre", required=True)
     codigo = fields.Char(string="Código", required=True, help="Ej: APP, HW, NET...")
     descripcion = fields.Text(string="Descripción")
+
+    @api.constrains("codigo")
+    def _check_codigo(self):
+        """Único, también entre los archivados, y sin puntos ni espacios: forma parte del ID estandarizado"""
+        self.env["inventory.asset"]._check_codigo(self)
 
     def unlink(self):
         for record in self:

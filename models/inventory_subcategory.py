@@ -18,6 +18,11 @@ class InventorySubcategory(models.Model):
     descripcion = fields.Text(string="Descripción")
     categoria_id = fields.Many2one("inventory.category", string="Categoría", required=True, ondelete="cascade")
 
+    @api.constrains("codigo", "categoria_id")
+    def _check_codigo(self):
+        """Único dentro de su categoría, también entre los archivados, y sin puntos ni espacios: forma parte del ID estandarizado"""
+        self.env["inventory.asset"]._check_codigo(self, "categoria_id")
+
     # El campo ya es obligatorio: estas comprobaciones dan un mensaje claro en lugar del error de la base de datos
     @api.model_create_multi
     def create(self, vals_list):

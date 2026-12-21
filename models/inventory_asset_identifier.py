@@ -26,6 +26,15 @@ class InventoryAsset(models.Model):
                 if duplicate:
                     raise ValidationError(f"El Identificador Estandarizado '{record.identificador_final}' ya está en uso por otro activo.")
 
+    @api.constrains("uuid_activo")
+    def _check_uuid_activo_unique(self):
+        """El número del activo no se puede repetir, aunque se importe o el otro activo esté archivado"""
+        for record in self:
+            if record.uuid_activo and record.uuid_activo != "Nuevo":
+                domain = [("uuid_activo", "=", record.uuid_activo), ("id", "!=", record.id)]
+                if self.with_context(active_test=False).search_count(domain, limit=1):
+                    raise ValidationError(f"El Identificador Único '{record.uuid_activo}' ya está en uso por otro activo.")
+
     uuid_activo = fields.Char(string="Identificador Único (UUID)", default="Nuevo", readonly=True, copy=False)
     anio_inclusion = fields.Char(string="Año de inclusión", default=lambda self: str(fields.Date.today().year))
     identificador_final = fields.Char(string="ID Estandarizado", compute="_compute_identificador_final", store=True)

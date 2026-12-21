@@ -12,6 +12,7 @@ from . import (
     test_maintenance_chatter,
     test_maintenance_checklists,
     test_maintenance_lifecycle,
+    test_master_data_validation,
     test_plan_duplication,
     test_qr_relocation,
     test_security_groups,
