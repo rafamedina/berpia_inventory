@@ -7,6 +7,7 @@ from . import (
     test_data_protection,
     test_employee_asset_label_ui,
     test_employee_history_ui,
+    test_i18n,
     test_id_generation,
     test_import,
     test_maintenance_chatter,
