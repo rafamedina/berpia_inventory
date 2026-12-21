@@ -1,6 +1,6 @@
 {
     "name": "berpia-inventario",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.1.0",
     "category": "Berpia",
     "summary": "Berpia Inventory Module",
     "author": "Wavext",
@@ -15,6 +15,8 @@
         "security/security_groups.xml",
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
+        "data/mail_layout_data.xml",
+        "data/mail_template_data.xml",
         "report/asset_label_report.xml",
         "views/asset_label_preview.xml",
         "views/inventory_category_views.xml",

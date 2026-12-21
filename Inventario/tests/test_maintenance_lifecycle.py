@@ -37,7 +37,12 @@ class TestMaintenanceLifecycle(common.TransactionCase):
 
         # Create an employee with a user linked
         self.user = self.env["res.users"].create(
-            {"name": "Maintenance Tech", "login": "tech", "email": "tech@example.com"}
+            {
+                "name": "Maintenance Tech",
+                "login": "tech",
+                "email": "tech@example.com",
+                "lang": "en_US",
+            }
         )
         self.tech = self.Employee.create({"name": "John Tech", "user_id": self.user.id})
 

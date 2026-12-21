@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261102\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:41+0000\n"
-"PO-Revision-Date: 2026-12-21 15:41+0000\n"
+"POT-Creation-Date: 2026-12-21 15:52+0000\n"
+"PO-Revision-Date: 2026-12-21 15:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -34,8 +34,73 @@ msgid ""
 msgstr ""
 
 #. module: Inventario
+#: model:mail.template,body_html:Inventario.mail_template_maintenance_alert
+msgid ""
+"<div style=\"margin:0px;padding:0px;font-size:14px;\">\n"
+"                <p>Hello <t t-out=\"object.responsable_aviso_id.name or ''\"/>,</p>\n"
+"                <p t-if=\"object.dias_hasta_mantenimiento == 0\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is\n"
+"                    <strong>today</strong>.\n"
+"                </p>\n"
+"                <p t-elif=\"object.dias_hasta_mantenimiento &gt; 0\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is in\n"
+"                    <strong><t t-out=\"object.dias_hasta_mantenimiento\"/> days</strong>, on\n"
+"                    <t t-out=\"format_date(object.proximo_mantenimiento) or ''\"/>.\n"
+"                </p>\n"
+"                <p t-else=\"\">\n"
+"                    The maintenance of <strong>\n"
+"                    <t t-out=\"object.nombre or ''\"/>\n"
+"                </strong> is\n"
+"                    <strong><t t-out=\"-object.dias_hasta_mantenimiento\"/> days overdue</strong>.\n"
+"                    It was due on <t t-out=\"format_date(object.proximo_mantenimiento) or ''\"/>.\n"
+"                </p>\n"
+"                <p>\n"
+"                    <strong>ID:</strong>\n"
+"                    <t t-out=\"object.identificador_final or ''\"/>\n"
+"                </p>\n"
+"                <p>\n"
+"                    <strong>Maintenance plan:</strong>\n"
+"                    <t t-out=\"object.plan_id.nombre or ''\"/>\n"
+"                </p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,body_html:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"<div style=\"margin:0px;padding:0px;font-size:14px;\">\n"
+"                <p>Hello <t t-out=\"object.responsable_aviso_id.name or ''\"/>,</p>\n"
+"                <p t-if=\"object.dias_hasta_mantenimiento == 0\">\n"
+"                    You are responsible for an asset whose maintenance is\n"
+"                    <strong>today</strong>.\n"
+"                </p>\n"
+"                <p t-elif=\"object.dias_hasta_mantenimiento &gt; 0\">\n"
+"                    You are responsible for an asset whose maintenance is in\n"
+"                    <strong><t t-out=\"object.dias_hasta_mantenimiento\"/> days</strong>.\n"
+"                </p>\n"
+"                <p t-else=\"\">\n"
+"                    You are responsible for an asset whose maintenance is\n"
+"                    <strong><t t-out=\"-object.dias_hasta_mantenimiento\"/> days overdue</strong>.\n"
+"                </p>\n"
+"                <p>Ask the inventory administrator for the details.</p>\n"
+"            </div>\n"
+"        "
+msgstr ""
+
+#. module: Inventario
 #: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inherit_asset_label
 msgid "<span class=\"o_stat_text\">Assets</span>"
+msgstr ""
+
+#. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid ""
+"<span style=\"font-size: 20px; font-weight: bold;\">Asset maintenance</span>"
 msgstr ""
 
 #. module: Inventario
@@ -111,6 +176,11 @@ msgstr ""
 #. module: Inventario
 #: model:ir.model.fields,field_description:Inventario.field_plans_asset__alerta_recurrente
 msgid "Alert every week if overdue"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__responsable_aviso_id
+msgid "Alert recipient"
 msgstr ""
 
 #. module: Inventario
@@ -230,6 +300,13 @@ msgid "Attachment Count"
 msgstr ""
 
 #. module: Inventario
+#: model:mail.template,description:Inventario.mail_template_maintenance_alert
+msgid ""
+"Before the maintenance date, on the day and while it is overdue, to the "
+"responsible with the inventory role. Includes the asset details."
+msgstr ""
+
+#. module: Inventario
 #: model:ir.model.fields.selection,name:Inventario.selection__plans_asset__periodicidad__15
 msgid "Biweekly"
 msgstr ""
@@ -344,6 +421,11 @@ msgid "Days"
 msgstr ""
 
 #. module: Inventario
+#: model:ir.model.fields,field_description:Inventario.field_inventory_asset__dias_hasta_mantenimiento
+msgid "Days until maintenance"
+msgstr ""
+
+#. module: Inventario
 #: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_propietario__departamento
 #: model:ir.model.fields.selection,name:Inventario.selection__inventory_asset__tipo_responsable__departamento
 msgid "Department"
@@ -379,6 +461,18 @@ msgstr ""
 #. module: Inventario
 #: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance_line__is_done
 msgid "Done"
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "Email template restored: %s"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.actions.act_window,name:Inventario.action_inventory_mail_templates
+#: model:ir.ui.menu,name:Inventario.menu_config_mail_templates
+msgid "Email templates"
 msgstr ""
 
 #. module: Inventario
@@ -609,6 +703,11 @@ msgid "Job position"
 msgstr ""
 
 #. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid "Kind regards,<br/>"
+msgstr ""
+
+#. module: Inventario
 #: model:ir.model.fields,field_description:Inventario.field_inventory_asset__write_uid
 #: model:ir.model.fields,field_description:Inventario.field_inventory_asset_history__write_uid
 #: model:ir.model.fields,field_description:Inventario.field_inventory_asset_maintenance__write_uid
@@ -704,6 +803,12 @@ msgid "Maintenance dates"
 msgstr ""
 
 #. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "Maintenance email sent to %(name)s, without the asset details."
+msgstr ""
+
+#. module: Inventario
 #: model:ir.model.fields,field_description:Inventario.field_inventory_asset__mantenimiento_history_ids
 #: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_asset_form
 msgid "Maintenance history"
@@ -729,6 +834,16 @@ msgstr ""
 #. module: Inventario
 #: model:ir.model,name:Inventario.model_plans_task
 msgid "Maintenance tasks"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,name:Inventario.mail_template_maintenance_alert
+msgid "Maintenance: alert to the responsible"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,name:Inventario.mail_template_maintenance_alert_restricted
+msgid "Maintenance: alert without asset details"
 msgstr ""
 
 #. module: Inventario
@@ -775,6 +890,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:Inventario.field_plans_alert__name
 #: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inventory_simple
 msgid "Name"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__dias_hasta_mantenimiento
+msgid "Negative when the maintenance is overdue."
 msgstr ""
 
 #. module: Inventario
@@ -1040,6 +1160,13 @@ msgid "SMS Delivery error"
 msgstr ""
 
 #. module: Inventario
+#: model:mail.template,description:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"Same alert, to a responsible without the inventory role. It must not include"
+" the asset details: this person cannot see the asset."
+msgstr ""
+
+#. module: Inventario
 #: model_terms:ir.ui.view,arch_db:Inventario.view_inventory_subcategory_search
 msgid "Search subcategories"
 msgstr ""
@@ -1146,6 +1273,20 @@ msgstr ""
 
 #. module: Inventario
 #. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid ""
+"The maintenance email was not sent: the sender or recipient email is "
+"missing."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid "The maintenance email was not sent: the template no longer exists."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
 #: code:addons/Inventario/models/inventory_asset_identifier.py:0
 msgid "The standardized ID '%(id)s' is already used by another asset."
 msgstr ""
@@ -1154,6 +1295,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/Inventario/models/inventory_subcategory.py:0
 msgid "The subcategory must be linked to a category."
+msgstr ""
+
+#. module: Inventario
+#. odoo-python
+#: code:addons/Inventario/models/inventory_asset_mail.py:0
+msgid ""
+"The template \"%s\" had an error and the original was restored so the "
+"notification could be sent. Fix the error before editing it again."
 msgstr ""
 
 #. module: Inventario
@@ -1217,6 +1366,11 @@ msgid "Upcoming"
 msgstr ""
 
 #. module: Inventario
+#: model_terms:ir.ui.view,arch_db:Inventario.inventory_mail_layout
+msgid "View in Berpia"
+msgstr ""
+
+#. module: Inventario
 #: model_terms:ir.ui.view,arch_db:Inventario.view_employee_form_inherit_asset_label
 msgid "View this employee's asset profile"
 msgstr ""
@@ -1245,6 +1399,13 @@ msgstr ""
 #: code:addons/Inventario/models/plans_alert.py:0
 #: model:ir.model.fields.selection,name:Inventario.selection__plans_alert__unidad__weeks
 msgid "Weeks"
+msgstr ""
+
+#. module: Inventario
+#: model:ir.model.fields,help:Inventario.field_inventory_asset__responsable_aviso_id
+msgid ""
+"Who receives the maintenance alerts: the responsible employee or, if the "
+"responsible is a department, its manager."
 msgstr ""
 
 #. module: Inventario
@@ -1301,6 +1462,20 @@ msgstr ""
 msgid ""
 "You cannot modify a maintenance that has already been finished. Contact your"
 " administrator."
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,subject:Inventario.mail_template_maintenance_alert_restricted
+msgid ""
+"[Maintenance] Pending maintenance: {{ "
+"format_date(object.proximo_mantenimiento) }}"
+msgstr ""
+
+#. module: Inventario
+#: model:mail.template,subject:Inventario.mail_template_maintenance_alert
+msgid ""
+"[Maintenance] {{ object.nombre }}: {{ "
+"format_date(object.proximo_mantenimiento) }}"
 msgstr ""
 
 #. module: Inventario
