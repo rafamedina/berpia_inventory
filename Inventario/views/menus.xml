@@ -67,4 +67,12 @@
         action="action_inventory_location"
         sequence="3"
     />
+    <menuitem
+        id="menu_config_mail_templates"
+        name="Email templates"
+        parent="menu_configuration_root"
+        action="action_inventory_mail_templates"
+        sequence="10"
+        groups="mail.group_mail_template_editor"
+    />
 </odoo>

@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from odoo.tests import TransactionCase
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.mail.tests.common import MailCase
 
@@ -183,6 +184,24 @@ class TestMaintenanceMail(TransactionCase, MailCase):
                 [("module", "=", module), ("name", "=", name)]
             )
             self.assertTrue(data.noupdate, xmlid)
+
+    def test_only_template_editors_see_the_menu(self):
+        editor = self._create_user(
+            "inv_editor", self.group_inventory, self.group_editor
+        )
+        action = self.env.ref("Inventario.action_inventory_mail_templates")
+        templates = (
+            self.env["mail.template"].with_user(editor).search(safe_eval(action.domain))
+        )
+        self.assertEqual(
+            templates, self.env.ref(TEMPLATE) | self.env.ref(TEMPLATE_RESTRICTED)
+        )
+        menu = self.env.ref("Inventario.menu_config_mail_templates")
+        self.assertIn(menu.id, menu.with_user(editor)._visible_menu_ids())
+        if not self.user_role.has_group("mail.group_mail_template_editor"):
+            self.assertNotIn(
+                menu.id, menu.with_user(self.user_role)._visible_menu_ids()
+            )
 
     def test_edited_template_is_used(self):
         self.env.ref(TEMPLATE).write(
