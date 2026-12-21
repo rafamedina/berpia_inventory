@@ -10,35 +10,34 @@ class InventoryAssetHistory(models.Model):
     """
 
     _name = "inventory.asset.history"
-    _description = "Historial de Asignaciones de Activos"
+    _description = "Asset assignment history"
     _order = "date desc, id desc"
 
     asset_id = fields.Many2one(
-        "inventory.asset", string="Activo", required=True, ondelete="cascade"
+        "inventory.asset", string="Asset", required=True, ondelete="cascade"
     )
     identificador_final = fields.Char(
-        related="asset_id.identificador_final", string="ID Estandarizado", store=True
+        related="asset_id.identificador_final", string="Standardized ID", store=True
     )
-    old_employee_id = fields.Many2one("hr.employee", string="Anterior Empleado")
-    new_employee_id = fields.Many2one("hr.employee", string="Nuevo Empleado")
+    old_employee_id = fields.Many2one("hr.employee", string="Previous employee")
+    new_employee_id = fields.Many2one("hr.employee", string="New employee")
     # Copia del nombre: se conserva aunque después se elimine el empleado
     old_employee_name = fields.Char(
-        string="Anterior Empleado (Nombre)",
+        string="Previous employee (name)",
         compute="_compute_old_employee_name",
         store=True,
     )
     new_employee_name = fields.Char(
-        string="Nuevo Empleado (Nombre)",
+        string="New employee (name)",
         compute="_compute_new_employee_name",
         store=True,
     )
     role = fields.Selection(
-        [("owner", "Propietario"), ("responsible", "Responsable")],
-        string="Rol",
+        [("owner", "Owner"), ("responsible", "Responsible")],
         required=True,
     )
     date = fields.Date(
-        string="Fecha de Cambio", default=fields.Date.context_today, required=True
+        string="Change date", default=fields.Date.context_today, required=True
     )
 
     # No dependen de "employee_id.name" a propósito: se recalcularían, vacíos, al

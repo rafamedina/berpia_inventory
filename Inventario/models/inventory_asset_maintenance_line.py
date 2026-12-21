@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class InventoryAssetMaintenanceLine(models.Model):
@@ -8,16 +8,16 @@ class InventoryAssetMaintenanceLine(models.Model):
     """
 
     _name = "inventory.asset.maintenance.line"
-    _description = "Línea de Checklist de Mantenimiento"
+    _description = "Maintenance checklist line"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
     maintenance_id = fields.Many2one(
-        "inventory.asset.maintenance", string="Mantenimiento", ondelete="cascade"
+        "inventory.asset.maintenance", string="Maintenance", ondelete="cascade"
     )
-    name = fields.Char(string="Tarea", required=True, tracking=True)
-    is_done = fields.Boolean(string="Hecho", default=False, tracking=True)
-    image = fields.Binary(string="Imagen / Evidencia")
-    notes = fields.Char(string="Notas adicionales", tracking=True)
+    name = fields.Char(string="Task", required=True, tracking=True)
+    is_done = fields.Boolean(string="Done", default=False, tracking=True)
+    image = fields.Binary(string="Image / evidence")
+    notes = fields.Char(string="Additional notes", tracking=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -38,14 +38,17 @@ class InventoryAssetMaintenanceLine(models.Model):
         for record in self:
             changes = []
             if "notes" in vals:
-                old_note = record.notes or "vacio"
-                new_note = vals["notes"] or "vacio"
                 changes.append(
-                    f"Notas de '{record.name}' cambiadas de '{old_note}' a '{new_note}'"
+                    _(
+                        "Notes of '%(task)s' changed from '%(old)s' to '%(new)s'",
+                        task=record.name,
+                        old=record.notes or _("empty"),
+                        new=vals["notes"] or _("empty"),
+                    )
                 )
             if "image" in vals:
                 changes.append(
-                    f"Se ha actualizado la imagen de la tarea '{record.name}'"
+                    _("The image of task '%(task)s' was updated", task=record.name)
                 )
 
             if changes and record.maintenance_id:
@@ -55,8 +58,10 @@ class InventoryAssetMaintenanceLine(models.Model):
 
                 # Post to asset record
                 if record.maintenance_id.asset_id:
-                    asset_msg = (
-                        f"Mantenimiento ({record.maintenance_id.display_name}): {msg}"
+                    asset_msg = _(
+                        "Maintenance (%(maintenance)s): %(changes)s",
+                        maintenance=record.maintenance_id.display_name,
+                        changes=msg,
                     )
                     record.maintenance_id.asset_id._message_log(body=asset_msg)
 

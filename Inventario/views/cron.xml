@@ -2,7 +2,7 @@
 <!-- Tarea programada que revisa las fechas de mantenimiento y genera los avisos. -->
 <odoo noupdate="1">
     <record id="ir_cron_check_maintenance" model="ir.cron">
-        <field name="name">Inventario: Comprobar Mantenimientos</field>
+        <field name="name">Inventory: check maintenance</field>
         <field name="model_id" ref="model_inventory_asset" />
         <field name="state">code</field>
         <field name="code">model.check_maintenance_dates()</field>

@@ -6,7 +6,7 @@
         <field name="model">inventory.asset</field>
         <field name="arch" type="xml">
             <list
-                string="Inventario"
+                string="Inventory"
                 decoration-danger="estado_mantenimiento == 'vencido'"
                 decoration-warning="estado_mantenimiento == 'proximo'"
             >
@@ -35,18 +35,18 @@
         <field name="name">inventory.asset.form</field>
         <field name="model">inventory.asset</field>
         <field name="arch" type="xml">
-            <form string="Activo">
+            <form string="Asset">
                 <header>
                     <button
                         name="action_start_maintenance"
-                        string="Iniciar Mantenimiento"
+                        string="Start maintenance"
                         type="object"
                         class="oe_highlight"
                         invisible="mantenimiento_activo_id"
                     />
                     <button
                         name="action_finish_maintenance"
-                        string="Finalizar Mantenimiento"
+                        string="Finish maintenance"
                         type="object"
                         class="oe_highlight"
                         invisible="not mantenimiento_activo_id"
@@ -54,7 +54,7 @@
 
                     <button
                         name="%(action_report_asset_label)d"
-                        string="Imprimir ID"
+                        string="Print ID"
                         type="action"
                         class="oe_highlight"
                     />
@@ -68,13 +68,13 @@
                 <sheet>
                     <widget
                         name="web_ribbon"
-                        title="Archivado (Baja)"
+                        title="Archived (decommissioned)"
                         bg_color="bg-danger"
                         invisible="active == True"
                     />
                     <widget
                         name="web_ribbon"
-                        title="En Mantenimiento"
+                        title="In maintenance"
                         bg_color="bg-warning"
                         invisible="estado_mantenimiento_proceso != 'en_proceso'"
                     />
@@ -84,7 +84,7 @@
                     <div class="oe_title">
                         <label for="nombre" class="oe_edit_only" />
                         <h1>
-                            <field name="nombre" placeholder="Ej. Servidor Principal" />
+                            <field name="nombre" placeholder="e.g. Main server" />
                         </h1>
                         <h3>
                             <field
@@ -95,7 +95,7 @@
                         </h3>
                     </div>
                     <group>
-                        <group string="Clasificación">
+                        <group string="Classification">
                             <field name="active" invisible="1" />
 
                             <field name="categoria_id" widget="selection" />
@@ -106,7 +106,7 @@
                             <field name="tipo" />
                             <field name="localizacion" />
                         </group>
-                        <group string="Responsable y Propietario">
+                        <group string="Responsible and owner">
                             <field
                                 name="tipo_responsable"
                                 widget="radio"
@@ -138,7 +138,7 @@
                     </group>
                     <notebook>
                         <page
-                            string="Mantenimiento ACTIVO"
+                            string="ACTIVE maintenance"
                             name="active_maintenance"
                             invisible="estado_mantenimiento_proceso != 'en_proceso'"
                         >
@@ -149,7 +149,7 @@
                                     options="{'no_open': True}"
                                 />
                             </group>
-                            <separator string="Checklist de Tareas" />
+                            <separator string="Task checklist" />
                             <field name="checklist_activo_ids" nolabel="1">
                                 <list editable="bottom" create="false" delete="false">
                                     <field name="name" readonly="1" />
@@ -166,18 +166,18 @@
                                 class="text-muted"
                                 invisible="not mantenimiento_activo_id"
                             >
-                                * Marca cada tarea como "Hecha" y sube una foto como evidencia del trabajo realizado.
+                                * Mark each task as "Done" and upload a photo as evidence of the work done.
                             </p>
                         </page>
 
-                        <page string="Detalles Técnicos">
+                        <page string="Technical details">
                             <group>
-                                <group string="Hardware y Software">
+                                <group string="Hardware and software">
                                     <field name="hardware" />
                                     <field name="os" />
                                     <field name="version" />
                                 </group>
-                                <group string="Fechas de Mantenimiento">
+                                <group string="Maintenance dates">
                                     <field name="plan_id" />
                                     <field name="ultimomantenimiento" />
                                     <field name="proximo_mantenimiento" />
@@ -186,10 +186,7 @@
                         </page>
 
                         <!-- NUEVA PESTAÑA: Historial de Mantenimientos con Checklist -->
-                        <page
-                            string="Historial Mantenimientos"
-                            name="maintenance_history"
-                        >
+                        <page string="Maintenance history" name="maintenance_history">
                             <field name="mantenimiento_history_ids">
                                 <list create="false" delete="false">
                                     <field name="fecha_inicio" />
@@ -204,32 +201,32 @@
                             </field>
                         </page>
 
-                        <page string="Descripción y Detalles">
+                        <page string="Description and details">
                             <field name="descripcion" />
-                            <separator string="Detalles Adicionales" />
+                            <separator string="Additional details" />
                             <field name="detalles_adicionales" />
-                            <separator string="Observaciones" />
+                            <separator string="Remarks" />
                             <field name="notas" />
                         </page>
 
-                        <page string="Historial Asignaciones">
+                        <page string="Assignment history">
                             <field name="history_ids" readonly="1">
                                 <list>
                                     <field name="date" />
                                     <field
                                         name="old_employee_name"
-                                        string="Anterior Empleado"
+                                        string="Previous employee"
                                     />
                                     <field
                                         name="new_employee_name"
-                                        string="Nuevo Empleado"
+                                        string="New employee"
                                     />
                                     <field name="role" />
                                 </list>
                             </field>
                         </page>
 
-                        <page string="Configuración ID">
+                        <page string="ID configuration">
                             <group>
                                 <field name="uuid_activo" />
                                 <field name="anio_inclusion" />
@@ -243,7 +240,7 @@
     </record>
 
     <record id="action_inventory_asset" model="ir.actions.act_window">
-        <field name="name">Inventario de Activos</field>
+        <field name="name">Asset inventory</field>
         <field name="res_model">inventory.asset</field>
         <field name="view_mode">list,form</field>
     </record>

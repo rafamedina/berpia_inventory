@@ -10,15 +10,15 @@ class InventorySubcategory(models.Model):
     """
 
     _name = "inventory.subcategory"
-    _description = "Subcategoría de Activo"
+    _description = "Asset subcategory"
     _rec_name = "nombre"
 
-    active = fields.Boolean(string="Activo", default=True)
-    nombre = fields.Char(required=True)
-    codigo = fields.Char(string="Código", required=True, help="Ej: SRV, LAP, NVG...")
-    descripcion = fields.Text(string="Descripción")
+    active = fields.Boolean(default=True)
+    nombre = fields.Char(string="Name", required=True)
+    codigo = fields.Char(string="Code", required=True, help="e.g. SRV, LAP, NVG...")
+    descripcion = fields.Text(string="Description")
     categoria_id = fields.Many2one(
-        "inventory.category", string="Categoría", required=True, ondelete="cascade"
+        "inventory.category", string="Category", required=True, ondelete="cascade"
     )
 
     @api.constrains("codigo", "categoria_id")
@@ -35,21 +35,19 @@ class InventorySubcategory(models.Model):
         for vals in vals_list:
             if not vals.get("categoria_id"):
                 raise ValidationError(
-                    _("La subcategoría debe estar vinculada a una categoría.")
+                    _("The subcategory must be linked to a category.")
                 )
         return super().create(vals_list)
 
     def write(self, vals):
         if "categoria_id" in vals and not vals.get("categoria_id"):
-            raise ValidationError(
-                _("La subcategoría debe estar vinculada a una categoría.")
-            )
+            raise ValidationError(_("The subcategory must be linked to a category."))
         return super().write(vals)
 
     def unlink(self):
         for record in self:
             self.env["inventory.asset"]._check_not_in_use(
                 [("subcategoria_id", "=", record.id)],
-                _("la subcategoría '%(name)s'", name=record.nombre),
+                _("the subcategory '%(name)s'", name=record.nombre),
             )
         return super().unlink()

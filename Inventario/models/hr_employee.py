@@ -22,7 +22,7 @@ class HrEmployee(models.Model):
     current_responsible_asset_ids = fields.One2many(
         "inventory.asset",
         "responsable_empleado_id",
-        string="Activos bajo su Responsabilidad (Actual)",
+        string="Assets under their responsibility (current)",
         groups="Inventario.group_inventory_admin",
     )
 
@@ -30,7 +30,7 @@ class HrEmployee(models.Model):
     current_owner_asset_ids = fields.One2many(
         "inventory.asset",
         "propietario_empleado_id",
-        string="Activos en Propiedad (Actual)",
+        string="Owned assets (current)",
         groups="Inventario.group_inventory_admin",
     )
 
@@ -38,20 +38,20 @@ class HrEmployee(models.Model):
     asset_history_ids = fields.One2many(
         "inventory.asset.history",
         "new_employee_id",
-        string="Historial de Activos Asignados",
+        string="Assigned assets history",
         groups="Inventario.group_inventory_admin",
     )
 
     # Campo computado para ver la lista de activos únicos que ha tenido históricamente
     historical_asset_ids = fields.Many2many(
         "inventory.asset",
-        string="Activos Vinculados Históricamente",
+        string="Historically linked assets",
         compute="_compute_historical_assets",
         groups="Inventario.group_inventory_admin",
     )
 
     asset_count = fields.Integer(
-        string="Cantidad de Activos",
+        string="Number of assets",
         compute="_compute_asset_count",
         groups="Inventario.group_inventory_admin",
     )
@@ -109,8 +109,8 @@ class HrEmployee(models.Model):
                 ):
                     raise AccessError(
                         _(
-                            "No tienes permiso para filtrar empleados por sus activos "
-                            "de inventario."
+                            "You are not allowed to filter employees by their "
+                            "inventory assets."
                         )
                     )
         return super()._search(domain, offset, limit, order)

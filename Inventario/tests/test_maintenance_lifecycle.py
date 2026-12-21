@@ -9,6 +9,8 @@ from odoo.tests import common
 class TestMaintenanceLifecycle(common.TransactionCase):
     def setUp(self):
         super().setUp()
+        # Textos en inglés: sin idioma en el contexto, _() usaría el del usuario
+        self.env = self.env(context=dict(self.env.context, lang="en_US"))
         self.Category = self.env["inventory.category"]
         self.Subcategory = self.env["inventory.subcategory"]
         self.Location = self.env["inventory.location"]
@@ -66,7 +68,7 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         self.assertTrue(
             activities, "An activity should have been created for maintenance due today"
         )
-        self.assertIn("¡Mantenimiento HOY!", activities[0].summary)
+        self.assertIn("Maintenance TODAY!", activities[0].summary)
 
         # Case 2: Maintenance is due in the future (matching an alert)
         self.env["plans.alert"].create(
@@ -80,7 +82,7 @@ class TestMaintenanceLifecycle(common.TransactionCase):
             [
                 ("res_id", "=", self.asset.id),
                 ("res_model", "=", "inventory.asset"),
-                ("summary", "like", "Recordatorio"),
+                ("summary", "like", "Reminder"),
             ]
         )
         self.assertTrue(
@@ -122,7 +124,7 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         # Verify message post
         messages = self.asset.message_ids.mapped("body")
         self.assertTrue(
-            any("Tarea completada" in m for m in messages),
+            any("Task completed" in m for m in messages),
             "A message should be posted when maintenance is done",
         )
 
@@ -180,7 +182,7 @@ class TestMaintenanceLifecycle(common.TransactionCase):
                     lambda a: a.user_id == self.user
                 )
                 self.assertEqual(len(activity), 1)
-                self.assertEqual(activity.summary, "¡Mantenimiento HOY!")
+                self.assertEqual(activity.summary, "Maintenance TODAY!")
                 messages = self.env["mail.message"].search(
                     [
                         ("id", ">", last_message.id),

@@ -2,7 +2,7 @@
 # pylint: disable=consider-merging-classes-inherited
 from datetime import date
 
-from odoo import api, models
+from odoo import _, api, models
 
 
 class InventoryAsset(models.Model):
@@ -41,7 +41,7 @@ class InventoryAsset(models.Model):
 
             if dias_restantes == 0:
                 crear_alerta = True
-                msg = "¡Mantenimiento HOY!"
+                msg = _("Maintenance TODAY!")
             elif dias_restantes > 0:
                 for alerta in plan.alerta_ids:
                     dias_para_alerta = alerta.valor * (
@@ -49,13 +49,19 @@ class InventoryAsset(models.Model):
                     )
                     if dias_restantes == dias_para_alerta:
                         crear_alerta = True
-                        msg = f"Recordatorio: Mantenimiento en {dias_restantes} días"
+                        msg = _(
+                            "Reminder: maintenance in %(days)s days",
+                            days=dias_restantes,
+                        )
                         break
             elif dias_restantes < 0 and plan.alerta_recurrente:
                 dias_atraso = abs(dias_restantes)
                 if dias_atraso % 7 == 0:
                     crear_alerta = True
-                    msg = f"¡URGENTE! Mantenimiento atrasado por {dias_atraso} días"
+                    msg = _(
+                        "URGENT! Maintenance overdue by %(days)s days",
+                        days=dias_atraso,
+                    )
 
             if crear_alerta:
                 asset._create_maintenance_alert(
@@ -90,16 +96,18 @@ class InventoryAsset(models.Model):
             "date_deadline": self.proximo_mantenimiento,
         }
         if user.has_group("Inventario.group_inventory_admin"):
-            values["note"] = (
-                f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. "
-                f"ID: {self.identificador_final}"
+            values["note"] = _(
+                "Check the plan '%(plan)s' for: %(asset)s. ID: %(id)s",
+                plan=self.plan_id.nombre,
+                asset=self.nombre,
+                id=self.identificador_final,
             )
             self.env["mail.activity"].create(values)
             return
 
-        values["note"] = (
-            "Eres responsable de un activo con mantenimiento pendiente. Consulta los "
-            "detalles con el Administrador Inventario."
+        values["note"] = _(
+            "You are responsible for an asset with pending maintenance. Ask the "
+            "inventory administrator for the details."
         )
         # La notificación estándar queda vinculada al activo y Odoo mostraría su nombre:
         # se omite (mail_activity_quick_update) y se envía una sin vincular
@@ -109,7 +117,7 @@ class InventoryAsset(models.Model):
             .create(values)
         )
         # Odoo calcula res_name al crear la actividad, por eso se sustituye después
-        activity.res_name = "Activo de inventario"
+        activity.res_name = _("Inventory asset")
         self.env["mail.thread"].sudo().message_notify(
             partner_ids=user.partner_id.ids, subject=summary, body=values["note"]
         )

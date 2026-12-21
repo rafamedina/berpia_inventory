@@ -7,6 +7,8 @@ from odoo.tests import common
 class TestMaintenanceChatter(common.TransactionCase):
     def setUp(self):
         super().setUp()
+        # Textos en inglés: sin idioma en el contexto, _() usaría el del usuario
+        self.env = self.env(context=dict(self.env.context, lang="en_US"))
         self.Category = self.env["inventory.category"]
         self.Subcategory = self.env["inventory.subcategory"]
         self.Location = self.env["inventory.location"]
@@ -67,7 +69,7 @@ class TestMaintenanceChatter(common.TransactionCase):
 
         # Verify message content
         last_message = self.maintenance.message_ids[0].body
-        self.assertIn("Notas de 'Task 1' cambiadas", last_message)
+        self.assertIn("Notes of 'Task 1' changed", last_message)
         self.assertIn("Updated notes after completion", last_message)
 
     def test_maintenance_general_notes_tracking(self):

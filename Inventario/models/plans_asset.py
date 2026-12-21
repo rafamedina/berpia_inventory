@@ -9,47 +9,48 @@ class PlansAsset(models.Model):
     """
 
     _name = "plans.asset"
-    _description = "Planes de Mantenimiento"
+    _description = "Maintenance plans"
     _rec_name = "nombre"
 
-    identificador = fields.Char(default="Nuevo", readonly=True, copy=False)
-    active = fields.Boolean(
-        string="Activo", default=True, help="Desmarca para dar de baja el plan"
+    identificador = fields.Char(
+        string="Identifier", default="Nuevo", readonly=True, copy=False
     )
-    nombre = fields.Char(string="Nombre del Plan", required=True)
+    active = fields.Boolean(default=True, help="Uncheck to decommission the plan")
+    nombre = fields.Char(string="Plan name", required=True)
 
     # Vinculado a la tabla relacional
     categoria_id = fields.Many2one(
-        "inventory.category", string="Categoría asociada", required=True
+        "inventory.category", string="Associated category", required=True
     )
     subcategoria_id = fields.Many2one(
         "inventory.subcategory",
-        string="Tipología de activo asociada",
+        string="Associated asset type",
         required=True,
         domain="[('categoria_id', '=', categoria_id)]",
     )
 
     periodicidad = fields.Selection(
         [
-            ("7", "Semanal"),
-            ("15", "Quincenal"),
-            ("30", "Mensual"),
-            ("90", "Trimestral"),
-            ("180", "Semestral"),
-            ("365", "Anual"),
+            ("7", "Weekly"),
+            ("15", "Biweekly"),
+            ("30", "Monthly"),
+            ("90", "Quarterly"),
+            ("180", "Half-yearly"),
+            ("365", "Yearly"),
         ],
+        string="Frequency",
         required=True,
         default="30",
     )
 
     tarea_ids = fields.One2many(
-        "plans.task", "plan_id", string="Tareas a realizar", copy=True
+        "plans.task", "plan_id", string="Tasks to do", copy=True
     )
     alerta_ids = fields.One2many(
-        "plans.alert", "plan_id", string="Alertas Previas", copy=True
+        "plans.alert", "plan_id", string="Advance alerts", copy=True
     )
     alerta_recurrente = fields.Boolean(
-        string="Alertar cada semana si está vencido", default=True
+        string="Alert every week if overdue", default=True
     )
 
     @api.model_create_multi

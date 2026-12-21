@@ -19,41 +19,41 @@ class InventoryAsset(models.Model):
     _inherit = "inventory.asset"
 
     tipo_responsable = fields.Selection(
-        [("empleado", "Empleado"), ("departamento", "Departamento")],
-        string="Tipo de Responsable",
+        [("empleado", "Employee"), ("departamento", "Department")],
+        string="Responsible type",
         default="empleado",
         tracking=True,
     )
     responsable_empleado_id = fields.Many2one(
-        "hr.employee", string="Responsable (Empleado)", tracking=True
+        "hr.employee", string="Responsible (employee)", tracking=True
     )
     responsable_departamento_id = fields.Many2one(
-        "hr.department", string="Responsable (Departamento)", tracking=True
+        "hr.department", string="Responsible (department)", tracking=True
     )
 
     tipo_propietario = fields.Selection(
-        [("empleado", "Empleado"), ("departamento", "Departamento")],
-        string="Tipo de Propietario",
+        [("empleado", "Employee"), ("departamento", "Department")],
+        string="Owner type",
         default="empleado",
         tracking=True,
     )
     propietario_empleado_id = fields.Many2one(
-        "hr.employee", string="Propietario (Empleado)", tracking=True
+        "hr.employee", string="Owner (employee)", tracking=True
     )
     propietario_departamento_id = fields.Many2one(
-        "hr.department", string="Propietario (Departamento)", tracking=True
+        "hr.department", string="Owner (department)", tracking=True
     )
 
     responsable_display = fields.Char(
-        string="Responsable", compute="_compute_responsable_display"
+        string="Responsible", compute="_compute_responsable_display"
     )
     propietario_display = fields.Char(
-        string="Propietario", compute="_compute_propietario_display"
+        string="Owner", compute="_compute_propietario_display"
     )
 
     # Relación con el historial de asignaciones
     history_ids = fields.One2many(
-        "inventory.asset.history", "asset_id", string="Historial de Asignaciones"
+        "inventory.asset.history", "asset_id", string="Assignment history"
     )
 
     @api.depends(
@@ -69,7 +69,7 @@ class InventoryAsset(models.Model):
             ):
                 record.responsable_display = record.responsable_departamento_id.name
             else:
-                record.responsable_display = "Sin asignar"
+                record.responsable_display = _("Unassigned")
 
     @api.depends(
         "tipo_propietario", "propietario_empleado_id", "propietario_departamento_id"
@@ -84,7 +84,7 @@ class InventoryAsset(models.Model):
             ):
                 record.propietario_display = record.propietario_departamento_id.name
             else:
-                record.propietario_display = "Sin asignar"
+                record.propietario_display = _("Unassigned")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -121,8 +121,8 @@ class InventoryAsset(models.Model):
             if asset.tipo_propietario == "empleado" and asset.propietario_empleado_id:
                 raise UserError(
                     _(
-                        "⛔ No puedes %(action)s '%(asset)s' porque todavía pertenece "
-                        "a %(owner)s.",
+                        "⛔ You cannot %(action)s '%(asset)s' because it still belongs "
+                        "to %(owner)s.",
                         action=action,
                         asset=asset.nombre,
                         owner=asset.propietario_empleado_id.name,
@@ -134,8 +134,8 @@ class InventoryAsset(models.Model):
             ):
                 raise UserError(
                     _(
-                        "⛔ No puedes %(action)s '%(asset)s' porque pertenece al "
-                        "departamento de %(department)s.",
+                        "⛔ You cannot %(action)s '%(asset)s' because it belongs to "
+                        "the %(department)s department.",
                         action=action,
                         asset=asset.nombre,
                         department=asset.propietario_departamento_id.name,

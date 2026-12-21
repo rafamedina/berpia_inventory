@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class PlansAlert(models.Model):
@@ -7,12 +7,13 @@ class PlansAlert(models.Model):
     """
 
     _name = "plans.alert"
-    _description = "Reglas de Alertas"
+    _description = "Alert rules"
 
     plan_id = fields.Many2one("plans.asset", string="Plan", ondelete="cascade")
-    valor = fields.Integer(string="Cantidad de tiempo", required=True, default=1)
+    valor = fields.Integer(string="Amount of time", required=True, default=1)
     unidad = fields.Selection(
-        [("days", "Días"), ("weeks", "Semanas")],
+        [("days", "Days"), ("weeks", "Weeks")],
+        string="Unit",
         required=True,
         default="weeks",
     )
@@ -22,5 +23,5 @@ class PlansAlert(models.Model):
     @api.depends("valor", "unidad")
     def _compute_name(self):
         for rec in self:
-            u = "Días" if rec.unidad == "days" else "Semanas"
-            rec.name = f"{rec.valor} {u} antes"
+            unit = _("Days") if rec.unidad == "days" else _("Weeks")
+            rec.name = _("%(amount)s %(unit)s before", amount=rec.valor, unit=unit)

@@ -5,7 +5,7 @@
         <field name="name">inventory.subcategory.tree</field>
         <field name="model">inventory.subcategory</field>
         <field name="arch" type="xml">
-            <list string="Subcategorías">
+            <list string="Subcategories">
                 <field name="categoria_id" />
                 <field name="codigo" />
                 <field name="nombre" />
@@ -18,19 +18,19 @@
         <field name="name">inventory.subcategory.search</field>
         <field name="model">inventory.subcategory</field>
         <field name="arch" type="xml">
-            <search string="Buscar Subcategorías">
+            <search string="Search subcategories">
                 <field name="nombre" />
                 <field name="codigo" />
                 <field name="categoria_id" />
                 <separator />
                 <filter
-                    string="Archivado"
+                    string="Archived"
                     name="inactive"
                     domain="[('active', '=', False)]"
                 />
-                <group expand="0" string="Agrupar Por">
+                <group expand="0" string="Group by">
                     <filter
-                        string="Categoría"
+                        string="Category"
                         name="group_by_category"
                         context="{'group_by': 'categoria_id'}"
                     />
@@ -43,11 +43,11 @@
         <field name="name">inventory.subcategory.form</field>
         <field name="model">inventory.subcategory</field>
         <field name="arch" type="xml">
-            <form string="Subcategoría">
+            <form string="Subcategory">
                 <sheet>
                     <widget
                         name="web_ribbon"
-                        title="Archivado"
+                        title="Archived"
                         bg_color="bg-danger"
                         invisible="active == True"
                     />
@@ -64,7 +64,7 @@
     </record>
 
     <record id="action_inventory_subcategory" model="ir.actions.act_window">
-        <field name="name">Subcategorías</field>
+        <field name="name">Subcategories</field>
         <field name="res_model">inventory.subcategory</field>
         <field name="view_mode">list,form</field>
     </record>

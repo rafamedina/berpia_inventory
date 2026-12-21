@@ -13,6 +13,8 @@ from odoo.tests import common
 class TestInventoryAssetImport(common.TransactionCase):
     def setUp(self):
         super().setUp()
+        # Textos en inglés: sin idioma en el contexto, _() usaría el del usuario
+        self.env = self.env(context=dict(self.env.context, lang="en_US"))
         self.cat = self.env["inventory.category"].create(
             {"nombre": "Test Cat", "codigo": "TC"}
         )
@@ -76,8 +78,8 @@ class TestInventoryAssetImport(common.TransactionCase):
             {"plan_id": plan.id, "valor": 2, "unidad": "weeks"}
         )
 
-        self.assertEqual(alert_days.name, "5 Días antes")
-        self.assertEqual(alert_weeks.name, "2 Semanas antes")
+        self.assertEqual(alert_days.name, "5 Days before")
+        self.assertEqual(alert_weeks.name, "2 Weeks before")
 
     def test_inventory_asset_compute_display_names(self):
         """Test responsible and owner display names"""
