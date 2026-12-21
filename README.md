@@ -7,8 +7,8 @@ mantenimientos.
 
 - Cada activo tiene un ID estandarizado y una etiqueta con código QR.
 - Guarda el historial de responsables y propietarios de cada activo.
-- Los planes de mantenimiento generan el checklist de cada revisión y avisan al
-  responsable antes de la fecha.
+- Los planes de mantenimiento generan el checklist de cada revisión y avisan por correo
+  al responsable antes de la fecha, con textos que se pueden editar.
 - Solo los usuarios con el rol **Administrador Inventario** ven el módulo.
 
 Los detalles para usarlo están en el [README del módulo](Inventario/README.rst).
