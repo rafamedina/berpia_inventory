@@ -11,27 +11,25 @@ class InventoryAssetMaintenance(models.Model):
     """
 
     _name = "inventory.asset.maintenance"
-    _description = "Instancia de Mantenimiento de Activo"
+    _description = "Asset maintenance instance"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "fecha_inicio desc"
 
     asset_id = fields.Many2one(
-        "inventory.asset", string="Activo", required=True, ondelete="cascade"
+        "inventory.asset", string="Asset", required=True, ondelete="cascade"
     )
-    plan_id = fields.Many2one("plans.asset", string="Plan Original")
+    plan_id = fields.Many2one("plans.asset", string="Original plan")
 
     fecha_inicio = fields.Date(
-        string="Fecha de Inicio", default=fields.Date.context_today, tracking=True
+        string="Start date", default=fields.Date.context_today, tracking=True
     )
-    fecha_fin = fields.Date(
-        string="Fecha de Finalización", readonly=True, tracking=True
-    )
+    fecha_fin = fields.Date(string="End date", readonly=True, tracking=True)
 
-    notas_generales = fields.Text(tracking=True)
+    notas_generales = fields.Text(string="General notes", tracking=True)
 
     state = fields.Selection(
-        [("in_progress", "En Proceso"), ("done", "Realizado")],
-        string="Estado",
+        [("in_progress", "In progress"), ("done", "Completed")],
+        string="Status",
         default="in_progress",
         tracking=True,
     )
@@ -45,7 +43,7 @@ class InventoryAssetMaintenance(models.Model):
     @api.depends("asset_id", "plan_id", "fecha_inicio")
     def _compute_display_name(self):
         for rec in self:
-            plan_name = rec.plan_id.nombre if rec.plan_id else "Mantenimiento"
+            plan_name = rec.plan_id.nombre if rec.plan_id else _("Maintenance")
             rec.display_name = (
                 f"{plan_name} - {rec.asset_id.nombre} ({rec.fecha_inicio})"
             )
@@ -57,8 +55,8 @@ class InventoryAssetMaintenance(models.Model):
         ) and not self.env.user.has_group("base.group_erp_manager"):
             raise UserError(
                 _(
-                    "No puedes modificar un mantenimiento que ya ha sido finalizado. "
-                    "Contacta con tu administrador."
+                    "You cannot modify a maintenance that has already been "
+                    "finished. Contact your administrator."
                 )
             )
 
@@ -71,11 +69,12 @@ class InventoryAssetMaintenance(models.Model):
             # El chatter del mantenimiento ya lo registra (tracking): aquí se copia al
             # del activo
             for record in self:
-                old_note = record.notas_generales or "vacio"
-                new_note = vals["notas_generales"] or "vacio"
-                msg = (
-                    f"Mantenimiento ({record.display_name}): Notas Generales "
-                    f"cambiadas de '{old_note}' a '{new_note}'"
+                msg = _(
+                    "Maintenance (%(maintenance)s): general notes changed from "
+                    "'%(old)s' to '%(new)s'",
+                    maintenance=record.display_name,
+                    old=record.notas_generales or _("empty"),
+                    new=vals["notas_generales"] or _("empty"),
                 )
                 record.asset_id._message_log(body=msg)
         return super().write(vals)
@@ -87,8 +86,8 @@ class InventoryAssetMaintenance(models.Model):
             ):
                 raise UserError(
                     _(
-                        "No puedes eliminar un registro de mantenimiento que ya ha "
-                        "sido finalizado. Contacta con tu administrador."
+                        "You cannot delete a maintenance record that has already "
+                        "been finished. Contact your administrator."
                     )
                 )
         # Liberar los activos: sin esto quedarían "En proceso" sin mantenimiento que

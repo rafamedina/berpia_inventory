@@ -9,13 +9,13 @@ class InventoryCategory(models.Model):
     """
 
     _name = "inventory.category"
-    _description = "Categoría de Activo"
+    _description = "Asset category"
     _rec_name = "nombre"
 
-    active = fields.Boolean(string="Activo", default=True)
-    nombre = fields.Char(required=True)
-    codigo = fields.Char(string="Código", required=True, help="Ej: APP, HW, NET...")
-    descripcion = fields.Text(string="Descripción")
+    active = fields.Boolean(default=True)
+    nombre = fields.Char(string="Name", required=True)
+    codigo = fields.Char(string="Code", required=True, help="e.g. APP, HW, NET...")
+    descripcion = fields.Text(string="Description")
 
     @api.constrains("codigo")
     def _check_codigo(self):
@@ -34,6 +34,6 @@ class InventoryCategory(models.Model):
                 ("subcategoria_id.categoria_id", "=", record.id),
             ]
             self.env["inventory.asset"]._check_not_in_use(
-                domain, _("la categoría '%(name)s'", name=record.nombre)
+                domain, _("the category '%(name)s'", name=record.nombre)
             )
         return super().unlink()

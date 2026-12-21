@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Plantillas de correo editables de los avisos de mantenimiento.
+     Con noupdate="1", actualizar el módulo conserva los cambios del cliente. -->
+<odoo noupdate="1">
+    <!-- Responsable con el rol de inventario: el aviso incluye los datos del activo -->
+    <record id="mail_template_maintenance_alert" model="mail.template">
+        <field name="name">Maintenance: alert to the responsible</field>
+        <field name="model_id" ref="model_inventory_asset" />
+        <field
+            name="description"
+        >Before the maintenance date, on the day and while it is overdue, to the responsible with the inventory role. Includes the asset details.</field>
+        <field
+            name="subject"
+        >[Maintenance] {{ object.nombre }}: {{ format_date(object.proximo_mantenimiento) }}</field>
+        <field
+            name="email_from"
+        >{{ object.responsable_aviso_id.company_id.email_formatted or user.company_id.email_formatted or user.email_formatted or '' }}</field>
+        <field
+            name="email_to"
+        >{{ object.responsable_aviso_id.user_id.email_formatted or '' }}</field>
+        <!-- Idioma de quien recibe el aviso -->
+        <field name="lang">{{ object.responsable_aviso_id.user_id.lang or '' }}</field>
+        <field name="auto_delete" eval="True" />
+        <field name="email_layout_xmlid">Inventario.inventory_mail_layout</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px;padding:0px;font-size:14px;">
+                <p>Hello <t t-out="object.responsable_aviso_id.name or ''" />,</p>
+                <p t-if="object.dias_hasta_mantenimiento == 0">
+                    The maintenance of <strong>
+                    <t t-out="object.nombre or ''" />
+                </strong> is
+                    <strong>today</strong>.
+                </p>
+                <p t-elif="object.dias_hasta_mantenimiento &gt; 0">
+                    The maintenance of <strong>
+                    <t t-out="object.nombre or ''" />
+                </strong> is in
+                    <strong><t
+                    t-out="object.dias_hasta_mantenimiento"
+                /> days</strong>, on
+                    <t t-out="format_date(object.proximo_mantenimiento) or ''" />.
+                </p>
+                <p t-else="">
+                    The maintenance of <strong>
+                    <t t-out="object.nombre or ''" />
+                </strong> is
+                    <strong><t
+                    t-out="-object.dias_hasta_mantenimiento"
+                /> days overdue</strong>.
+                    It was due on <t
+                    t-out="format_date(object.proximo_mantenimiento) or ''"
+                />.
+                </p>
+                <p>
+                    <strong>ID:</strong>
+                    <t t-out="object.identificador_final or ''" />
+                </p>
+                <p>
+                    <strong>Maintenance plan:</strong>
+                    <t t-out="object.plan_id.nombre or ''" />
+                </p>
+            </div>
+        </field>
+    </record>
+
+    <!-- Responsable sin el rol de inventario: no puede ver el activo, así que el aviso no
+         incluye sus datos -->
+    <record id="mail_template_maintenance_alert_restricted" model="mail.template">
+        <field name="name">Maintenance: alert without asset details</field>
+        <field name="model_id" ref="model_inventory_asset" />
+        <field
+            name="description"
+        >Same alert, to a responsible without the inventory role. It must not include the asset details: this person cannot see the asset.</field>
+        <field
+            name="subject"
+        >[Maintenance] Pending maintenance: {{ format_date(object.proximo_mantenimiento) }}</field>
+        <field
+            name="email_from"
+        >{{ object.responsable_aviso_id.company_id.email_formatted or user.company_id.email_formatted or user.email_formatted or '' }}</field>
+        <field
+            name="email_to"
+        >{{ object.responsable_aviso_id.user_id.email_formatted or '' }}</field>
+        <field name="lang">{{ object.responsable_aviso_id.user_id.lang or '' }}</field>
+        <field name="auto_delete" eval="True" />
+        <field name="email_layout_xmlid">Inventario.inventory_mail_layout</field>
+        <field name="body_html" type="html">
+            <div style="margin:0px;padding:0px;font-size:14px;">
+                <p>Hello <t t-out="object.responsable_aviso_id.name or ''" />,</p>
+                <p t-if="object.dias_hasta_mantenimiento == 0">
+                    You are responsible for an asset whose maintenance is
+                    <strong>today</strong>.
+                </p>
+                <p t-elif="object.dias_hasta_mantenimiento &gt; 0">
+                    You are responsible for an asset whose maintenance is in
+                    <strong><t t-out="object.dias_hasta_mantenimiento" /> days</strong>.
+                </p>
+                <p t-else="">
+                    You are responsible for an asset whose maintenance is
+                    <strong><t
+                    t-out="-object.dias_hasta_mantenimiento"
+                /> days overdue</strong>.
+                </p>
+                <p>Ask the inventory administrator for the details.</p>
+            </div>
+        </field>
+    </record>
+</odoo>

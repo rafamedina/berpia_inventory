@@ -11,13 +11,13 @@ class InventoryAsset(models.Model):
 
     _inherit = "inventory.asset"
 
-    ultimomantenimiento = fields.Date(string="Ultimo Mantenimiento", readonly=True)
-    proximo_mantenimiento = fields.Date(string="Próximo Mantenimiento", tracking=True)
+    ultimomantenimiento = fields.Date(string="Last maintenance", readonly=True)
+    proximo_mantenimiento = fields.Date(string="Next maintenance", tracking=True)
 
     # Filtro automático
     plan_id = fields.Many2one(
         "plans.asset",
-        string="Plan de Mantenimiento",
+        string="Maintenance plan",
         tracking=True,
         domain="[('subcategoria_id', '=', subcategoria_id)]",
     )
@@ -25,11 +25,11 @@ class InventoryAsset(models.Model):
     # --- Seguimiento de Mantenimiento ---
     estado_mantenimiento_proceso = fields.Selection(
         [
-            ("no_iniciado", "No Iniciado"),
-            ("en_proceso", "En Proceso"),
-            ("realizado", "Realizado"),
+            ("no_iniciado", "Not started"),
+            ("en_proceso", "In progress"),
+            ("realizado", "Completed"),
         ],
-        string="Estado Proceso Mant.",
+        string="Maintenance process status",
         default="no_iniciado",
         tracking=True,
         copy=False,
@@ -37,7 +37,7 @@ class InventoryAsset(models.Model):
 
     mantenimiento_activo_id = fields.Many2one(
         "inventory.asset.maintenance",
-        string="Mantenimiento Actual",
+        string="Current maintenance",
         readonly=True,
         copy=False,
     )
@@ -48,20 +48,20 @@ class InventoryAsset(models.Model):
         "inventory.asset.maintenance.line",
         related="mantenimiento_activo_id.checklist_line_ids",
         readonly=False,
-        string="Tareas del Mantenimiento en Proceso",
+        string="Tasks of the maintenance in progress",
     )
 
     mantenimiento_history_ids = fields.One2many(
         "inventory.asset.maintenance",
         "asset_id",
-        string="Historial de Mantenimientos",
+        string="Maintenance history",
         domain=[("state", "=", "done")],
     )
 
     estado_mantenimiento = fields.Selection(
-        [("normal", "Normal"), ("proximo", "Próximo"), ("vencido", "Vencido")],
+        [("normal", "Normal"), ("proximo", "Upcoming"), ("vencido", "Overdue")],
         compute="_compute_estado_mantenimiento",
-        string="Estado",
+        string="Status",
     )
 
     @api.depends("proximo_mantenimiento")
@@ -89,9 +89,9 @@ class InventoryAsset(models.Model):
             asset.ultimomantenimiento = hoy
             asset.proximo_mantenimiento = hoy + timedelta(days=dias)
             asset._message_log(
-                body=(
-                    "✅ Tarea completada. Próxima fecha: "
-                    f"{asset.proximo_mantenimiento}"
+                body=_(
+                    "✅ Task completed. Next date: %(date)s",
+                    date=asset.proximo_mantenimiento,
                 )
             )
             # Comparamos por registro y no por nombre, que cambia según versión e idioma
@@ -110,13 +110,11 @@ class InventoryAsset(models.Model):
         """
         for asset in self:
             if not asset.plan_id:
-                raise UserError(
-                    _("Selecciona primero un plan de mantenimiento para este activo.")
-                )
+                raise UserError(_("First select a maintenance plan for this asset."))
 
             if asset.mantenimiento_activo_id:
                 raise UserError(
-                    _("⚠️ Ya hay un mantenimiento en proceso para este activo.")
+                    _("⚠️ There is already a maintenance in progress for this asset.")
                 )
 
             # Crear la instancia
@@ -145,7 +143,10 @@ class InventoryAsset(models.Model):
             )
 
             asset._message_log(
-                body=f"🛠️ Mantenimiento iniciado usando el plan: {asset.plan_id.nombre}"
+                body=_(
+                    "🛠️ Maintenance started using the plan: %(plan)s",
+                    plan=asset.plan_id.nombre,
+                )
             )
 
     def action_finish_maintenance(self):
@@ -158,16 +159,14 @@ class InventoryAsset(models.Model):
         """
         for asset in self:
             if not asset.mantenimiento_activo_id:
-                raise UserError(
-                    _("⚠️ No hay ningún mantenimiento en proceso para finalizar.")
-                )
+                raise UserError(_("⚠️ There is no maintenance in progress to finish."))
 
             # Validar que todo el checklist esté hecho (opcional, pero recomendado)
             if not all(
                 asset.mantenimiento_activo_id.checklist_line_ids.mapped("is_done")
             ):
                 asset._message_log(
-                    body="ℹ️ Finalizando mantenimiento con tareas pendientes."
+                    body=_("ℹ️ Finishing maintenance with pending tasks.")
                 )
 
             # Cerrar la instancia
@@ -188,8 +187,5 @@ class InventoryAsset(models.Model):
             )
 
             asset._message_log(
-                body=(
-                    "✅ Proceso de mantenimiento finalizado y registrado en el "
-                    "historial."
-                )
+                body=_("✅ Maintenance process finished and recorded in the history.")
             )

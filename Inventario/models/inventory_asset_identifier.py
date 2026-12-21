@@ -29,8 +29,8 @@ class InventoryAsset(models.Model):
                 if duplicate:
                     raise ValidationError(
                         _(
-                            "El Identificador Estandarizado '%(id)s' ya está en uso "
-                            "por otro activo.",
+                            "The standardized ID '%(id)s' is already used by another "
+                            "asset.",
                             id=record.identificador_final,
                         )
                     )
@@ -49,20 +49,20 @@ class InventoryAsset(models.Model):
                 if self.with_context(active_test=False).search_count(domain, limit=1):
                     raise ValidationError(
                         _(
-                            "El Identificador Único '%(uuid)s' ya está en uso por otro "
-                            "activo.",
+                            "The unique identifier '%(uuid)s' is already used by "
+                            "another asset.",
                             uuid=record.uuid_activo,
                         )
                     )
 
     uuid_activo = fields.Char(
-        string="Identificador Único (UUID)", default="Nuevo", readonly=True, copy=False
+        string="Unique identifier (UUID)", default="Nuevo", readonly=True, copy=False
     )
     anio_inclusion = fields.Char(
-        string="Año de inclusión", default=lambda self: str(fields.Date.today().year)
+        string="Year of inclusion", default=lambda self: str(fields.Date.today().year)
     )
     identificador_final = fields.Char(
-        string="ID Estandarizado", compute="_compute_identificador_final", store=True
+        string="Standardized ID", compute="_compute_identificador_final", store=True
     )
 
     @api.depends(
@@ -83,7 +83,7 @@ class InventoryAsset(models.Model):
             record.identificador_final = f"{cat}.{sub}.{ubi}.{uid}.{anio}"
 
     # Campo QR: ahora de tipo Binary para almacenar la imagen real
-    qr_code = fields.Binary(string="Código QR", compute="_compute_qr_code")
+    qr_code = fields.Binary(string="QR code", compute="_compute_qr_code")
 
     @api.depends("identificador_final")
     def _compute_qr_code(self):

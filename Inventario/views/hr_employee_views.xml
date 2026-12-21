@@ -7,12 +7,12 @@
         <field name="model">hr.employee</field>
         <field name="priority">999</field>
         <field name="arch" type="xml">
-            <form string="Empleado (Trazabilidad)">
+            <form string="Employee (traceability)">
                 <sheet>
                     <div class="oe_button_box" name="button_box" />
                     <widget
                         name="web_ribbon"
-                        title="Archivado"
+                        title="Archived"
                         bg_color="text-bg-danger"
                         invisible="active"
                     />
@@ -27,14 +27,14 @@
                         <h1>
                             <field
                                 name="name"
-                                placeholder="Nombre del Empleado"
+                                placeholder="Employee name"
                                 readonly="1"
                             />
                         </h1>
                         <h3>
                             <field
                                 name="job_title"
-                                placeholder="Puesto de trabajo"
+                                placeholder="Job position"
                                 readonly="1"
                             />
                         </h3>
@@ -52,12 +52,12 @@
                     </group>
                     <notebook>
                         <page
-                            string="Activos Asignados (Inventario)"
+                            string="Assigned assets (inventory)"
                             name="inventory_assets"
                             groups="Inventario.group_inventory_admin"
                         >
                             <separator
-                                string="Responsabilidades Actuales"
+                                string="Current responsibilities"
                                 groups="Inventario.group_inventory_admin"
                             />
                             <field
@@ -73,7 +73,7 @@
                                 </list>
                             </field>
                             <separator
-                                string="Propiedades Actuales"
+                                string="Current ownerships"
                                 groups="Inventario.group_inventory_admin"
                             />
                             <field
@@ -89,7 +89,7 @@
                                 </list>
                             </field>
                             <separator
-                                string="Historial de Asignaciones (Pasadas y Presentes)"
+                                string="Assignment history (past and present)"
                                 groups="Inventario.group_inventory_admin"
                             />
                             <field
@@ -101,11 +101,11 @@
                                     <field name="date" />
                                     <field
                                         name="identificador_final"
-                                        string="ID Activo"
+                                        string="Asset ID"
                                     />
                                     <field
                                         name="asset_id"
-                                        string="Nombre"
+                                        string="Name"
                                         optional="hide"
                                     />
                                     <field name="role" />
@@ -127,19 +127,19 @@
             <xpath expr="//filter[@name='inactive']" position="after">
                 <separator />
                 <filter
-                    string="Con Activos Asignados (Responsable)"
+                    string="With assigned assets (responsible)"
                     name="has_responsible_assets"
                     domain="[('current_responsible_asset_ids', '!=', False)]"
                     groups="Inventario.group_inventory_admin"
                 />
                 <filter
-                    string="Con Activos Asignados (Propietario)"
+                    string="With assigned assets (owner)"
                     name="has_owned_assets"
                     domain="[('current_owner_asset_ids', '!=', False)]"
                     groups="Inventario.group_inventory_admin"
                 />
                 <filter
-                    string="Tuvo Activos Históricamente"
+                    string="Had assets historically"
                     name="had_assets_history"
                     domain="[('asset_history_ids', '!=', False)]"
                     groups="Inventario.group_inventory_admin"
@@ -150,13 +150,13 @@
 
     <!-- Acción para Empleados: Forzamos el uso de las vistas estándar para kanban/lista y la simplificada para el formulario -->
     <record id="action_inventory_employee" model="ir.actions.act_window">
-        <field name="name">Empleados</field>
+        <field name="name">Employees</field>
         <field name="res_model">hr.employee</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="context">{'search_default_has_responsible_assets': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Administra los empleados y su vinculación con los activos.
+                Manage employees and their link to assets.
             </p>
         </field>
     </record>
@@ -198,13 +198,13 @@
                     icon="fa-barcode"
                     type="object"
                     groups="Inventario.group_inventory_admin"
-                    help="Ver perfil de activos de este empleado"
+                    help="View this employee&#x27;s asset profile"
                 >
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value">
                             <field name="asset_count" />
                         </span>
-                        <span class="o_stat_text">Activos</span>
+                        <span class="o_stat_text">Assets</span>
                     </div>
                 </button>
             </xpath>

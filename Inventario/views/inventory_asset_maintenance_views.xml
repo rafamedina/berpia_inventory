@@ -5,7 +5,7 @@
         <field name="name">inventory.asset.maintenance.tree</field>
         <field name="model">inventory.asset.maintenance</field>
         <field name="arch" type="xml">
-            <list string="Mantenimientos" create="false">
+            <list string="Maintenances" create="false">
                 <field name="fecha_inicio" />
                 <field name="fecha_fin" />
                 <field name="asset_id" />
@@ -24,7 +24,7 @@
         <field name="name">inventory.asset.maintenance.form</field>
         <field name="model">inventory.asset.maintenance</field>
         <field name="arch" type="xml">
-            <form string="Mantenimiento" create="false">
+            <form string="Maintenance" create="false">
                 <header>
                     <field name="state" widget="statusbar" />
                 </header>
@@ -44,14 +44,14 @@
                             <field name="fecha_fin" readonly="1" />
                         </group>
                     </group>
-                    <group string="Observaciones Generales">
+                    <group string="General remarks">
                         <field
                             name="notas_generales"
-                            placeholder="Notas sobre el resultado global del mantenimiento..."
+                            placeholder="Notes on the overall result of the maintenance..."
                         />
                     </group>
                     <notebook>
-                        <page string="Checklist de Seguimiento">
+                        <page string="Tracking checklist">
                             <field name="checklist_line_ids">
                                 <list editable="bottom">
                                     <field name="name" readonly="1" />

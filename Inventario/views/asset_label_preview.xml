@@ -36,9 +36,9 @@ window.onload = function () {
                         </div>
                     </div>
                     <p class="no-print" style="margin-top: 20px; color: #666;">
-                        Generando impresión... Si el diálogo no aparece, pulse <a
+                        Printing... If the dialog does not appear, click <a
                         href="javascript:window.print()"
-                    >aquí</a>.
+                    >here</a>.
                     </p>
                 </div>
             </body>

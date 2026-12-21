@@ -11,38 +11,38 @@ class InventoryAsset(models.Model):
     """
 
     _name = "inventory.asset"
-    _description = "Inventario de Activos"
+    _description = "Asset inventory"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _rec_name = "nombre"
 
-    active = fields.Boolean(string="Activo", default=True, tracking=True)
-    nombre = fields.Char(required=True, tracking=True)
-    descripcion = fields.Text(string="Descripción")
-    detalles_adicionales = fields.Text(string="Detalles adicionales")
+    active = fields.Boolean(default=True, tracking=True)
+    nombre = fields.Char(string="Name", required=True, tracking=True)
+    descripcion = fields.Text(string="Description")
+    detalles_adicionales = fields.Text(string="Additional details")
 
-    tipo = fields.Char()
-    localizacion = fields.Char(string="Localización (Texto libre)")
+    tipo = fields.Char(string="Type")
+    localizacion = fields.Char(string="Location (free text)")
 
     hardware = fields.Char()
-    os = fields.Char(string="Sistema Operativo")
-    version = fields.Char(string="Versión S.O. / App")
-    notas = fields.Text(string="Observaciones")
+    os = fields.Char(string="Operating system")
+    version = fields.Char(string="OS / app version")
+    notas = fields.Text(string="Remarks")
 
     # ==========================================
     # CAMPOS RELACIONALES (Sustituyen a las listas fijas)
     # ==========================================
     categoria_id = fields.Many2one(
-        "inventory.category", string="Categoría", tracking=True, ondelete="restrict"
+        "inventory.category", string="Category", tracking=True, ondelete="restrict"
     )
     subcategoria_id = fields.Many2one(
         "inventory.subcategory",
-        string="Subcategoría",
+        string="Subcategory",
         tracking=True,
         domain="[('categoria_id', '=', categoria_id)]",
         ondelete="restrict",
     )
     ubicacion_id = fields.Many2one(
-        "inventory.location", string="Localización", tracking=True, ondelete="restrict"
+        "inventory.location", string="Location", tracking=True, ondelete="restrict"
     )
 
     @api.onchange("categoria_id")
@@ -62,7 +62,7 @@ class InventoryAsset(models.Model):
             if "." in record.codigo or any(char.isspace() for char in record.codigo):
                 raise ValidationError(
                     _(
-                        "El código '%(code)s' no puede contener puntos ni espacios.",
+                        "The code '%(code)s' cannot contain dots or spaces.",
                         code=record.codigo,
                     )
                 )
@@ -71,7 +71,7 @@ class InventoryAsset(models.Model):
                 domain.append((scope_field, "=", record[scope_field].id))
             if record.with_context(active_test=False).search_count(domain, limit=1):
                 raise ValidationError(
-                    _("El código '%(code)s' ya está en uso.", code=record.codigo)
+                    _("The code '%(code)s' is already in use.", code=record.codigo)
                 )
 
     @api.model
@@ -82,25 +82,25 @@ class InventoryAsset(models.Model):
         if self.with_context(active_test=False).search_count(domain, limit=1):
             raise UserError(
                 _(
-                    "No puedes eliminar %(record)s porque tiene activos asociados.",
+                    "You cannot delete %(record)s because it has linked assets.",
                     record=name,
                 )
             )
 
     def action_archive(self):
-        self._check_no_owner(_("dar de baja"))
+        self._check_no_owner(_("decommission"))
         return super().action_archive()
 
     def unlink(self):
-        self._check_no_owner(_("eliminar"))
+        self._check_no_owner(_("delete"))
         for record in self:
             if (
                 record.history_ids or record.mantenimiento_history_ids
             ) and not self.env.user.has_group("base.group_erp_manager"):
                 raise UserError(
                     _(
-                        "⛔ No puedes eliminar '%(asset)s' porque se perdería su "
-                        "historial. Archívalo en su lugar.",
+                        "⛔ You cannot delete '%(asset)s' because its history would be "
+                        "lost. Archive it instead.",
                         asset=record.nombre,
                     )
                 )

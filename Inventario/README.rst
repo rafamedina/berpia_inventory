@@ -19,8 +19,8 @@ Qué hace
   modificar.
 - Los **planes de mantenimiento** indican cada cuánto se revisa un activo y qué tareas
   hay que hacer. Al iniciar un mantenimiento, las tareas se copian a un checklist.
-- El responsable recibe **avisos** antes de la fecha de mantenimiento y, si se pasa,
-  cada semana.
+- El responsable recibe **avisos por correo** antes de la fecha de mantenimiento, el
+  mismo día y, si se pasa, cada semana. Los textos se pueden editar desde Odoo.
 
 Acceso
 ======
@@ -37,8 +37,34 @@ Para dar acceso a un usuario:
    Inventario**.
 #. Guarda.
 
-El responsable de un activo recibe los avisos de mantenimiento aunque no tenga el rol.
-En ese caso, el aviso no incluye el nombre ni el ID del activo.
+Avisos de mantenimiento
+=======================
+
+Cada día, una tarea programada revisa las fechas de mantenimiento. El responsable del
+activo recibe un aviso:
+
+- con la antelación de cada alerta del plan (por ejemplo, una semana antes);
+- el mismo día del mantenimiento;
+- si se pasa la fecha, cada semana, mientras el plan tenga activado **Alertar cada
+  semana si está vencido**.
+
+Si el responsable es un departamento, el aviso va a su jefe. Hace falta que esa
+persona tenga un usuario de Odoo con correo.
+
+Cada aviso es una **actividad** en Odoo y un **correo**, en el idioma de quien lo
+recibe:
+
+- Si tiene el rol **Administrador Inventario**, el correo incluye el nombre del activo,
+  su ID y el plan, y un botón para abrirlo. Queda registrado en el historial del activo.
+- Si no lo tiene, no puede ver el activo: el correo no incluye ninguno de sus datos.
+
+El correo sale con el remitente de la empresa. En producción, Odoo necesita un
+**servidor de correo saliente**.
+
+Los textos de los correos se cambian en **Configuración > Plantillas de correo**. Hace
+falta el grupo de edición de plantillas de correo. Actualizar el módulo conserva los
+cambios. Si una edición rompe una plantilla, se restaura la original para que el aviso
+salga igualmente, y se avisa a los administradores de inventario y a quien la editó.
 
 Protección de los datos
 =======================

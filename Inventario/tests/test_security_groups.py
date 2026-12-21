@@ -11,7 +11,7 @@ class TestSecurityGroups(TransactionCase):
         self.assertTrue(
             group, "El grupo de seguridad 'Administrador Inventario' no fue encontrado."
         )
-        self.assertEqual(group.name, "Administrador Inventario")
+        self.assertEqual(group.name, "Inventory administrator")
 
         category = self.env.ref("Inventario.module_category_inventory")
         self.assertTrue(category, "La categoría del módulo no fue encontrada.")

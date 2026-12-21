@@ -7,7 +7,7 @@ class PlansTask(models.Model):
     """
 
     _name = "plans.task"
-    _description = "Tareas de Mantenimiento"
+    _description = "Maintenance tasks"
 
-    name = fields.Char(string="Descripción de la tarea", required=True)
+    name = fields.Char(string="Task description", required=True)
     plan_id = fields.Many2one("plans.asset", string="Plan", ondelete="cascade")
