@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
 INVENTORY_EMPLOYEE_FIELDS = {
@@ -105,6 +105,9 @@ class HrEmployee(models.Model):
                     and str(leaf[0]).split(".")[0] in INVENTORY_EMPLOYEE_FIELDS
                 ):
                     raise AccessError(
-                        "No tienes permiso para filtrar empleados por sus activos de inventario."
+                        _(
+                            "No tienes permiso para filtrar empleados por sus activos "
+                            "de inventario."
+                        )
                     )
         return super()._search(domain, offset, limit, order)

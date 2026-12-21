@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 # Campos cuyos cambios se guardan en el historial de asignaciones, y el rol con que se
@@ -118,12 +118,24 @@ class InventoryAsset(models.Model):
         for asset in self:
             if asset.tipo_propietario == "empleado" and asset.propietario_empleado_id:
                 raise UserError(
-                    f"⛔ No puedes {action} '{asset.nombre}' porque todavía pertenece a {asset.propietario_empleado_id.name}."
+                    _(
+                        "⛔ No puedes %(action)s '%(asset)s' porque todavía pertenece "
+                        "a %(owner)s.",
+                        action=action,
+                        asset=asset.nombre,
+                        owner=asset.propietario_empleado_id.name,
+                    )
                 )
             if (
                 asset.tipo_propietario == "departamento"
                 and asset.propietario_departamento_id
             ):
                 raise UserError(
-                    f"⛔ No puedes {action} '{asset.nombre}' porque pertenece al departamento de {asset.propietario_departamento_id.name}."
+                    _(
+                        "⛔ No puedes %(action)s '%(asset)s' porque pertenece al "
+                        "departamento de %(department)s.",
+                        action=action,
+                        asset=asset.nombre,
+                        department=asset.propietario_departamento_id.name,
+                    )
                 )

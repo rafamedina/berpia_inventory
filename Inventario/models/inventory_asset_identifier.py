@@ -3,7 +3,7 @@ from io import BytesIO
 
 import qrcode
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -26,7 +26,11 @@ class InventoryAsset(models.Model):
                 )
                 if duplicate:
                     raise ValidationError(
-                        f"El Identificador Estandarizado '{record.identificador_final}' ya está en uso por otro activo."
+                        _(
+                            "El Identificador Estandarizado '%(id)s' ya está en uso "
+                            "por otro activo.",
+                            id=record.identificador_final,
+                        )
                     )
 
     @api.constrains("uuid_activo")
@@ -42,7 +46,11 @@ class InventoryAsset(models.Model):
                 ]
                 if self.with_context(active_test=False).search_count(domain, limit=1):
                     raise ValidationError(
-                        f"El Identificador Único '{record.uuid_activo}' ya está en uso por otro activo."
+                        _(
+                            "El Identificador Único '%(uuid)s' ya está en uso por otro "
+                            "activo.",
+                            uuid=record.uuid_activo,
+                        )
                     )
 
     uuid_activo = fields.Char(

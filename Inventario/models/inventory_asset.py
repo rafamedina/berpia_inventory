@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -61,13 +61,18 @@ class InventoryAsset(models.Model):
                 continue
             if "." in record.codigo or any(char.isspace() for char in record.codigo):
                 raise ValidationError(
-                    f"El código '{record.codigo}' no puede contener puntos ni espacios."
+                    _(
+                        "El código '%(code)s' no puede contener puntos ni espacios.",
+                        code=record.codigo,
+                    )
                 )
             domain = [("codigo", "=", record.codigo), ("id", "!=", record.id)]
             if scope_field:
                 domain.append((scope_field, "=", record[scope_field].id))
             if record.with_context(active_test=False).search_count(domain, limit=1):
-                raise ValidationError(f"El código '{record.codigo}' ya está en uso.")
+                raise ValidationError(
+                    _("El código '%(code)s' ya está en uso.", code=record.codigo)
+                )
 
     @api.model
     def _check_not_in_use(self, domain, name):
@@ -76,21 +81,28 @@ class InventoryAsset(models.Model):
         """
         if self.with_context(active_test=False).search_count(domain, limit=1):
             raise UserError(
-                f"No puedes eliminar {name} porque tiene activos asociados."
+                _(
+                    "No puedes eliminar %(record)s porque tiene activos asociados.",
+                    record=name,
+                )
             )
 
     def action_archive(self):
-        self._check_no_owner("dar de baja")
+        self._check_no_owner(_("dar de baja"))
         return super().action_archive()
 
     def unlink(self):
-        self._check_no_owner("eliminar")
+        self._check_no_owner(_("eliminar"))
         for record in self:
             if (
                 record.history_ids or record.mantenimiento_history_ids
             ) and not self.env.user.has_group("base.group_erp_manager"):
                 raise UserError(
-                    f"⛔ No puedes eliminar '{record.nombre}' porque se perdería su historial. Archívalo en su lugar."
+                    _(
+                        "⛔ No puedes eliminar '%(asset)s' porque se perdería su "
+                        "historial. Archívalo en su lugar.",
+                        asset=record.nombre,
+                    )
                 )
         return super().unlink()
 

@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class InventoryLocation(models.Model):
@@ -26,6 +26,7 @@ class InventoryLocation(models.Model):
     def unlink(self):
         for record in self:
             self.env["inventory.asset"]._check_not_in_use(
-                [("ubicacion_id", "=", record.id)], f"la localización '{record.nombre}'"
+                [("ubicacion_id", "=", record.id)],
+                _("la localización '%(name)s'", name=record.nombre),
             )
         return super().unlink()

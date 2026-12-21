@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -35,14 +35,14 @@ class InventorySubcategory(models.Model):
         for vals in vals_list:
             if not vals.get("categoria_id"):
                 raise ValidationError(
-                    "La subcategoría debe estar vinculada a una categoría."
+                    _("La subcategoría debe estar vinculada a una categoría.")
                 )
         return super().create(vals_list)
 
     def write(self, vals):
         if "categoria_id" in vals and not vals.get("categoria_id"):
             raise ValidationError(
-                "La subcategoría debe estar vinculada a una categoría."
+                _("La subcategoría debe estar vinculada a una categoría.")
             )
         return super().write(vals)
 
@@ -50,6 +50,6 @@ class InventorySubcategory(models.Model):
         for record in self:
             self.env["inventory.asset"]._check_not_in_use(
                 [("subcategoria_id", "=", record.id)],
-                f"la subcategoría '{record.nombre}'",
+                _("la subcategoría '%(name)s'", name=record.nombre),
             )
         return super().unlink()

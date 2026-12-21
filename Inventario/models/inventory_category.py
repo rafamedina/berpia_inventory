@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class InventoryCategory(models.Model):
@@ -34,6 +34,6 @@ class InventoryCategory(models.Model):
                 ("subcategoria_id.categoria_id", "=", record.id),
             ]
             self.env["inventory.asset"]._check_not_in_use(
-                domain, f"la categoría '{record.nombre}'"
+                domain, _("la categoría '%(name)s'", name=record.nombre)
             )
         return super().unlink()

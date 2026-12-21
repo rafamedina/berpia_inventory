@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -106,12 +106,12 @@ class InventoryAsset(models.Model):
         for asset in self:
             if not asset.plan_id:
                 raise UserError(
-                    "Selecciona primero un plan de mantenimiento para este activo."
+                    _("Selecciona primero un plan de mantenimiento para este activo.")
                 )
 
             if asset.mantenimiento_activo_id:
                 raise UserError(
-                    "⚠️ Ya hay un mantenimiento en proceso para este activo."
+                    _("⚠️ Ya hay un mantenimiento en proceso para este activo.")
                 )
 
             # Crear la instancia
@@ -154,7 +154,7 @@ class InventoryAsset(models.Model):
         for asset in self:
             if not asset.mantenimiento_activo_id:
                 raise UserError(
-                    "⚠️ No hay ningún mantenimiento en proceso para finalizar."
+                    _("⚠️ No hay ningún mantenimiento en proceso para finalizar.")
                 )
 
             # Validar que todo el checklist esté hecho (opcional, pero recomendado)

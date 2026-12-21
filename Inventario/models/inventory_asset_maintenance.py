@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -56,7 +56,10 @@ class InventoryAssetMaintenance(models.Model):
             record.state == "done" for record in self
         ) and not self.env.user.has_group("base.group_erp_manager"):
             raise UserError(
-                "No puedes modificar un mantenimiento que ya ha sido finalizado. Contacta con tu administrador."
+                _(
+                    "No puedes modificar un mantenimiento que ya ha sido finalizado. "
+                    "Contacta con tu administrador."
+                )
             )
 
     def write(self, vals):
@@ -80,7 +83,10 @@ class InventoryAssetMaintenance(models.Model):
                 "base.group_erp_manager"
             ):
                 raise UserError(
-                    "No puedes eliminar un registro de mantenimiento que ya ha sido finalizado. Contacta con tu administrador."
+                    _(
+                        "No puedes eliminar un registro de mantenimiento que ya ha "
+                        "sido finalizado. Contacta con tu administrador."
+                    )
                 )
         # Liberar los activos: sin esto quedarían "En proceso" sin mantenimiento que
         # finalizar
