@@ -1,10 +1,4 @@
-# Entorno de desarrollo. Mismo funcionamiento que el de berpia-core.
-# Al arrancar crea la base de datos (si no existe) e instala y actualiza el módulo.
-#
-#   cp .env.example .env      # opcional: solo para cambiar puertos, versiones o nombres
-#   docker compose up -d      # http://localhost:8069 (admin/admin)
-
-name: ${PROJECT_NAME:-inventario-dev}
+name: ${PROJECT_NAME:-odoo-dev}
 
 services:
   db:
@@ -18,10 +12,17 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  # Recoge todos los correos que envía Odoo, sin que salgan a internet.
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
   odoo:
     image: odoo:${ODOO_VERSION:-18}
     depends_on:
       - db
+      - mailpit
     ports:
       - "${ODOO_PORT:-8069}:8069"
     environment:
@@ -29,12 +30,13 @@ services:
       USER: odoo #pragma: allowlist secret
       PASSWORD: odoo #pragma: allowlist secret
     volumes:
-      # La raíz del repo es el propio módulo: la carpeta debe llamarse "Inventario"
-      - .:/mnt/extra-addons/Inventario:z
+      # Every folder in the repo root with a __manifest__.py is an addon
+      - .:/mnt/extra-addons:z
       - odoo-data:/var/lib/odoo
     command:
-      odoo -d ${ODOO_DB:-inventario_dev} -i ${ODOO_MODULES:-Inventario} -u ${ODOO_MODULES:-Inventario}
-      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml
+      odoo -d ${ODOO_DB:-odoo} -i ${ODOO_MODULES:-base} -u ${ODOO_MODULES:-base}
+      --load-language=${ODOO_LANG:-es_ES} --dev=reload,qweb,xml --smtp=mailpit
+      --smtp-port=1025
 
 volumes:
   db-data:

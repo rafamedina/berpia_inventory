@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Etiqueta del activo en PDF, con su código QR: formato de papel, plantilla y acción de imprimir. -->
+<odoo>
+    <!-- Formato de papel A4 estándar para evitar reescalados -->
+    <record id="paperformat_asset_label" model="report.paperformat">
+        <field name="name">Etiqueta en A4 (Sin reescalado)</field>
+        <field name="default" eval="False" />
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- Plantilla QWeb en A4 con texto de tamaño controlado (Para Reporte PDF) -->
+    <template id="report_asset_label_template">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <div
+                        style="width: 100mm; height: 40mm; border: 1px dashed #ccc; padding: 5mm; margin-bottom: 10px;"
+                    >
+                        <table
+                            style="width: 100%; border-collapse: collapse; border: 0 !important;"
+                        >
+                            <tr style="border: 0 !important;">
+                                <td
+                                    style="vertical-align: middle; width: 60%; border: 0 !important; padding: 5px;"
+                                >
+                                    <div
+                                        style="font-family: 'Arial', sans-serif; font-size: 14px; font-weight: bold; line-height: 1.2;"
+                                    >
+                                        <span t-field="o.identificador_final" />
+                                    </div>
+                                </td>
+                                <td
+                                    style="vertical-align: middle; width: 40%; text-align: right; border: 0 !important;"
+                                >
+                                    <img
+                                        t-if="o.qr_code"
+                                        t-att-src="image_data_uri(o.qr_code)"
+                                        style="max-width: 30mm; max-height: 30mm; display: block; margin-left: auto;"
+                                    />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Acción de Reporte -->
+    <record id="action_report_asset_label" model="ir.actions.report">
+        <field name="name">Imprimir Etiqueta ID</field>
+        <field name="model">inventory.asset</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">Inventario.report_asset_label_template</field>
+        <field name="report_file">Inventario.report_asset_label_template</field>
+        <field
+            name="print_report_name"
+        >'Etiqueta_%s' % (object.identificador_final)</field>
+        <field name="binding_model_id" ref="model_inventory_asset" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_asset_label" />
+    </record>
+</odoo>

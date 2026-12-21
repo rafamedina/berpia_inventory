@@ -1,39 +1,61 @@
-# Módulo de Inventario - Control de Acceso
+# berpia_inventory
 
-Este módulo implementa un sistema de roles para restringir el acceso a la gestión de activos.
+Módulo de Odoo 18 para gestionar el inventario de activos de la empresa y sus
+mantenimientos.
 
-## Grupos de Seguridad
+## Qué hace
 
-### Administrador Inventario
+- Cada activo tiene un ID estandarizado y una etiqueta con código QR.
+- Guarda el historial de responsables y propietarios de cada activo.
+- Los planes de mantenimiento generan el checklist de cada revisión y avisan al
+  responsable antes de la fecha.
+- Solo los usuarios con el rol **Administrador Inventario** ven el módulo.
 
-- **ID Interno:** `Inventario.group_inventory_admin`
-- **Permisos:** Control total (Lectura, Escritura, Creación, Eliminación) sobre los modelos del módulo (Activos, Categorías, Ubicaciones, Mantenimientos). El historial de asignaciones es de solo lectura.
-- **Visibilidad:** Solo los usuarios en este grupo pueden ver el icono del módulo "Gestión de Activos" en el tablero principal y la pestaña de activos en la ficha del empleado.
+Los detalles para usarlo están en el [README del módulo](Inventario/README.rst).
 
-## Cómo otorgar acceso
+## Probarlo en tu ordenador
 
-Para dar acceso a un usuario al módulo de inventario:
+Necesitas Docker. Los puertos 8069, 5433 y 8025 deben estar libres.
 
-1. Inicie sesión como **Administrador** de Odoo.
-2. Vaya a **Ajustes > Usuarios y compañías > Usuarios**.
-3. Seleccione al usuario que desea autorizar.
-4. En la pestaña **Permisos**, busque la sección **Gestión de Inventario**.
-5. Seleccione la opción **Administrador Inventario** en el menú desplegable.
-6. Guarde los cambios.
+```bash
+./scripts/run-dev.sh
+```
 
-**Nota:** Si el usuario no tiene este permiso, el módulo será completamente invisible para él.
+Abre http://localhost:8069 y entra con usuario `admin` y contraseña `admin`. El módulo
+ya viene instalado. Los correos que envía Odoo no salen a internet: se ven en
+http://localhost:8025 (Mailpit).
 
-## Protección del historial
+| Comando                       | Para qué sirve                     |
+| ----------------------------- | ---------------------------------- |
+| `./scripts/run-dev.sh update` | Aplicar los cambios del código     |
+| `./scripts/run-dev.sh logs`   | Ver qué está pasando               |
+| `./scripts/run-dev.sh stop`   | Parar sin perder datos             |
+| `./scripts/run-dev.sh reset`  | Parar y **borrar todos los datos** |
+| `./scripts/run-tests.sh`      | Comprobar que todo funciona        |
 
-Solo un administrador de Odoo (**Administración / Permisos de acceso**) puede:
+Para contribuir, lee la [guía de contribución](CONTRIBUTING.md).
 
-- Eliminar un activo con historial de asignaciones o mantenimientos finalizados. El resto de usuarios debe archivarlo.
-- Reabrir, eliminar o cambiar el checklist de un mantenimiento finalizado. Las notas y fotos sí se pueden completar después, y quedan registradas en el chatter.
+## Instalarlo en producción
 
-## Avisos de mantenimiento
+Copia la carpeta `Inventario/` en la carpeta de addons de tu Odoo e instala el módulo
+desde **Aplicaciones**. El resto del repositorio no hace falta.
 
-El responsable recibe los avisos aunque no tenga el rol **Administrador Inventario**. En ese caso, el aviso no incluye el nombre ni el ID del activo.
+La carpeta tiene que llamarse `Inventario`: es el nombre técnico del módulo, el que ya
+tiene instalado la base de datos de producción. Si se renombra, Odoo lo trataría como un
+módulo distinto.
 
-## Actualización desde versiones anteriores
+También se puede construir una imagen de Docker con el módulo:
 
-El grupo anterior `Inventory / Full Access` (`Inventario.group_inventory_manager`) se elimina al actualizar el módulo y **sus usuarios pierden el acceso**. Solo el administrador recibe el nuevo rol automáticamente; al resto hay que asignárselo siguiendo los pasos anteriores.
+```bash
+docker build -f scripts/Dockerfile -t berpia_inventory .
+```
+
+## Qué hay en cada carpeta
+
+- `Inventario/`: el módulo.
+- `scripts/`: Docker y los comandos de arriba.
+- `docs/`: documentación.
+
+## Licencia
+
+OPL-1
