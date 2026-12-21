@@ -6,6 +6,8 @@ El aviso es una actividad para el responsable y un correo. El texto del correo e
 plantillas editables; el envío, en inventory_asset_mail.py.
 """
 
+from datetime import datetime, time
+
 from odoo import _, api, fields, models
 
 
@@ -90,14 +92,16 @@ class InventoryAsset(models.Model):
         self.ensure_one()
         asset = self.with_context(lang=user.lang)
         summary = asset._alert_summary(days)
-        # Si la tarea programada se ejecuta más de una vez al día, no se repite el aviso
+        # Si la tarea programada se ejecuta más de una vez al día, no se repite el
+        # aviso. No se compara el resumen: depende del idioma, y el de un aviso anterior
+        # a la actualización o a un cambio de idioma no coincidiría
         already_sent = self.env["mail.activity"].search_count(
             [
                 ("res_model", "=", self._name),
                 ("res_id", "=", self.id),
                 ("user_id", "=", user.id),
-                ("summary", "=", summary),
                 ("date_deadline", "=", self.proximo_mantenimiento),
+                ("create_date", ">=", datetime.combine(fields.Date.today(), time.min)),
             ],
             limit=1,
         )

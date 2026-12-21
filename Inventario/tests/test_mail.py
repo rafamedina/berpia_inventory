@@ -147,6 +147,25 @@ class TestMaintenanceMail(TransactionCase, MailCase):
         self.assertEqual(len(self.asset_role.activity_ids), 1)
         self.assertEqual(len(self.asset_plain.activity_ids), 1)
 
+    def test_alert_already_sent_in_another_language(self):
+        """Un aviso de hoy con el resumen en otro idioma (por ejemplo, de la versión
+        anterior, que lo escribía siempre en español) cuenta como enviado
+        """
+        self.env["mail.activity"].create(
+            {
+                "res_model_id": self.env.ref("Inventario.model_inventory_asset").id,
+                "res_id": self.asset_role.id,
+                "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
+                "summary": "¡Mantenimiento HOY!",
+                "user_id": self.user_role.id,
+                "date_deadline": self.asset_role.proximo_mantenimiento,
+            }
+        )
+        mails = self._run_cron()
+        self.assertFalse(self._mail_to(mails, self.user_role))
+        self.assertEqual(len(self.asset_role.activity_ids), 1)
+        self.assertTrue(self._mail_to(mails, self.user_plain))
+
     def test_cron_twice_sends_once(self):
         self._run_cron()
         self.assertFalse(self._run_cron())
