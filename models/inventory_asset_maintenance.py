@@ -17,7 +17,7 @@ class InventoryAssetMaintenance(models.Model):
     asset_id = fields.Many2one("inventory.asset", string="Activo", required=True, ondelete="cascade")
     plan_id = fields.Many2one("plans.asset", string="Plan Original")
 
-    fecha_inicio = fields.Date(string="Fecha de Inicio", default=fields.Date.today(), tracking=True)
+    fecha_inicio = fields.Date(string="Fecha de Inicio", default=fields.Date.context_today, tracking=True)
     fecha_fin = fields.Date(string="Fecha de Finalización", readonly=True, tracking=True)
 
     notas_generales = fields.Text(string="Notas Generales", tracking=True)

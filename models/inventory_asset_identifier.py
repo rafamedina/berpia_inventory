@@ -15,7 +15,8 @@ class InventoryAsset(models.Model):
     def _check_identificador_final_unique(self):
         for record in self:
             if record.identificador_final:
-                duplicate = self.search(
+                # Incluye los archivados: un activo dado de baja conserva su ID
+                duplicate = self.with_context(active_test=False).search(
                     [
                         ("identificador_final", "=", record.identificador_final),
                         ("id", "!=", record.id),
