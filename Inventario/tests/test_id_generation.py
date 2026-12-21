@@ -5,9 +5,13 @@ from odoo.tests import common
 
 class TestIDGeneration(common.TransactionCase):
     def setUp(self):
-        super(TestIDGeneration, self).setUp()
-        self.cat = self.env["inventory.category"].create({"nombre": "Test Cat", "codigo": "TC"})
-        self.subcat = self.env["inventory.subcategory"].create({"nombre": "Subcat 1", "codigo": "SC1", "categoria_id": self.cat.id})
+        super().setUp()
+        self.cat = self.env["inventory.category"].create(
+            {"nombre": "Test Cat", "codigo": "TC"}
+        )
+        self.subcat = self.env["inventory.subcategory"].create(
+            {"nombre": "Subcat 1", "codigo": "SC1", "categoria_id": self.cat.id}
+        )
 
     def test_plans_asset_sequence(self):
         """Test that PlansAsset IDs follow the sequence format"""
@@ -61,8 +65,12 @@ class TestIDGeneration(common.TransactionCase):
 
     def test_manual_id_preservation(self):
         """Test that manual IDs are preserved and don't trigger the sequence"""
-        asset = self.env["inventory.asset"].create({"nombre": "Manual Asset", "uuid_activo": "MANUAL-001"})
-        self.assertEqual(asset.uuid_activo, "MANUAL-001", "Manual UUID should be preserved")
+        asset = self.env["inventory.asset"].create(
+            {"nombre": "Manual Asset", "uuid_activo": "MANUAL-001"}
+        )
+        self.assertEqual(
+            asset.uuid_activo, "MANUAL-001", "Manual UUID should be preserved"
+        )
 
         plan = self.env["plans.asset"].create(
             {
@@ -72,12 +80,16 @@ class TestIDGeneration(common.TransactionCase):
                 "identificador": "M-PLAN-01",
             }
         )
-        self.assertEqual(plan.identificador, "M-PLAN-01", "Manual Identificador should be preserved")
+        self.assertEqual(
+            plan.identificador, "M-PLAN-01", "Manual Identificador should be preserved"
+        )
 
     def test_identificador_final_computation(self):
         """Test that the standardized ID (identificador_final) is computed correctly"""
         # Create a location
-        location = self.env["inventory.location"].create({"nombre": "Test Location", "codigo": "TL"})
+        location = self.env["inventory.location"].create(
+            {"nombre": "Test Location", "codigo": "TL"}
+        )
 
         # Create an asset with category, subcategory and location
         asset = self.env["inventory.asset"].create(
@@ -90,9 +102,9 @@ class TestIDGeneration(common.TransactionCase):
             }
         )
 
-        # Check identificador_final
-        # cat.codigo = TC, subcat.codigo = SC1, location.codigo = TL, anio = 2026
-        # uuid_activo is from sequence, e.g., '0003' if it's the 3rd asset created in this test run
+        # Check identificador_final cat.codigo = TC, subcat.codigo = SC1,
+        # location.codigo = TL, anio = 2026 uuid_activo is from sequence, e.g., '0003'
+        # if it's the 3rd asset created in this test run
         expected_start = "TC.SC1.TL."
         expected_end = ".2026"
         self.assertTrue(
@@ -106,4 +118,6 @@ class TestIDGeneration(common.TransactionCase):
 
         # Check fallback (XXX)
         asset_empty = self.env["inventory.asset"].create({"nombre": "Empty Asset"})
-        self.assertIn("XXX.XXX.XXX.", asset_empty.identificador_final, "Fallbacks should be XXX")
+        self.assertIn(
+            "XXX.XXX.XXX.", asset_empty.identificador_final, "Fallbacks should be XXX"
+        )

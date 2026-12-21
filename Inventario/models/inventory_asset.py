@@ -5,8 +5,9 @@ from odoo.exceptions import UserError, ValidationError
 class InventoryAsset(models.Model):
     """Activo de la empresa: equipo, aplicación, instalación, documento, etc.
 
-    Es el modelo principal del módulo. Este archivo contiene los datos generales, la clasificación,
-    el alta, la baja y el borrado. El resto está en los demás archivos inventory_asset_*.py.
+    Es el modelo principal del módulo. Este archivo contiene los datos generales, la
+    clasificación, el alta, la baja y el borrado. El resto está en los demás archivos
+    inventory_asset_*.py.
     """
 
     _name = "inventory.asset"
@@ -30,7 +31,9 @@ class InventoryAsset(models.Model):
     # ==========================================
     # CAMPOS RELACIONALES (Sustituyen a las listas fijas)
     # ==========================================
-    categoria_id = fields.Many2one("inventory.category", string="Categoría", tracking=True, ondelete="restrict")
+    categoria_id = fields.Many2one(
+        "inventory.category", string="Categoría", tracking=True, ondelete="restrict"
+    )
     subcategoria_id = fields.Many2one(
         "inventory.subcategory",
         string="Subcategoría",
@@ -38,7 +41,9 @@ class InventoryAsset(models.Model):
         domain="[('categoria_id', '=', categoria_id)]",
         ondelete="restrict",
     )
-    ubicacion_id = fields.Many2one("inventory.location", string="Localización", tracking=True, ondelete="restrict")
+    ubicacion_id = fields.Many2one(
+        "inventory.location", string="Localización", tracking=True, ondelete="restrict"
+    )
 
     @api.onchange("categoria_id")
     def _onchange_categoria_id(self):
@@ -48,12 +53,16 @@ class InventoryAsset(models.Model):
 
     @api.model
     def _check_codigo(self, records, scope_field=None):
-        """Valida el código de un dato maestro: forma parte del ID estandarizado, separado por puntos"""
+        """Valida el código de un dato maestro: forma parte del ID estandarizado,
+        separado por puntos
+        """
         for record in records:
             if not record.codigo:
                 continue
             if "." in record.codigo or any(char.isspace() for char in record.codigo):
-                raise ValidationError(f"El código '{record.codigo}' no puede contener puntos ni espacios.")
+                raise ValidationError(
+                    f"El código '{record.codigo}' no puede contener puntos ni espacios."
+                )
             domain = [("codigo", "=", record.codigo), ("id", "!=", record.id)]
             if scope_field:
                 domain.append((scope_field, "=", record[scope_field].id))
@@ -62,28 +71,39 @@ class InventoryAsset(models.Model):
 
     @api.model
     def _check_not_in_use(self, domain, name):
-        """Impide eliminar un dato maestro con activos vinculados, incluidos los archivados"""
+        """Impide eliminar un dato maestro con activos vinculados, incluidos los
+        archivados
+        """
         if self.with_context(active_test=False).search_count(domain, limit=1):
-            raise UserError(f"No puedes eliminar {name} porque tiene activos asociados.")
+            raise UserError(
+                f"No puedes eliminar {name} porque tiene activos asociados."
+            )
 
     def action_archive(self):
         self._check_no_owner("dar de baja")
-        return super(InventoryAsset, self).action_archive()
+        return super().action_archive()
 
     def unlink(self):
         self._check_no_owner("eliminar")
         for record in self:
-            if (record.history_ids or record.mantenimiento_history_ids) and not self.env.user.has_group("base.group_erp_manager"):
-                raise UserError(f"⛔ No puedes eliminar '{record.nombre}' porque se perdería su historial. Archívalo en su lugar.")
-        return super(InventoryAsset, self).unlink()
+            if (
+                record.history_ids or record.mantenimiento_history_ids
+            ) and not self.env.user.has_group("base.group_erp_manager"):
+                raise UserError(
+                    f"⛔ No puedes eliminar '{record.nombre}' porque se perdería su historial. Archívalo en su lugar."
+                )
+        return super().unlink()
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get("uuid_activo", "Nuevo") == "Nuevo":
-                vals["uuid_activo"] = self.env["ir.sequence"].next_by_code("inventory.asset.sequence") or "Nuevo"
+                vals["uuid_activo"] = (
+                    self.env["ir.sequence"].next_by_code("inventory.asset.sequence")
+                    or "Nuevo"
+                )
 
-        records = super(InventoryAsset, self).create(vals_list)
+        records = super().create(vals_list)
         for record in records:
             record._compute_identificador_final()
 

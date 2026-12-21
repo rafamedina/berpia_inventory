@@ -8,7 +8,9 @@ class TestSecurityGroups(TransactionCase):
     def test_security_group_creation(self):
         """Verificar que el grupo de seguridad se ha creado correctamente."""
         group = self.env.ref("Inventario.group_inventory_admin")
-        self.assertTrue(group, "El grupo de seguridad 'Administrador Inventario' no fue encontrado.")
+        self.assertTrue(
+            group, "El grupo de seguridad 'Administrador Inventario' no fue encontrado."
+        )
         self.assertEqual(group.name, "Administrador Inventario")
 
         category = self.env.ref("Inventario.module_category_inventory")
@@ -71,7 +73,9 @@ class TestSecurityGroups(TransactionCase):
         self.assertEqual(res[0]["nombre"], "Asset Prueba")
 
     def test_menu_visibility(self):
-        """Verificar que el menú raíz solo es visible para el rol Administrador Inventario."""
+        """Verificar que el menú raíz solo es visible para el rol Administrador
+        Inventario.
+        """
         menu = self.env.ref("Inventario.menu_inventory_root")
 
         user_no_access = self.env["res.users"].create(
@@ -125,7 +129,14 @@ class TestSecurityGroups(TransactionCase):
                 "name": "Inventory Admin",
                 "login": "inventory_admin_acl",
                 "groups_id": [
-                    (6, 0, [self.env.ref("base.group_user").id, self.env.ref("Inventario.group_inventory_admin").id]),
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("Inventario.group_inventory_admin").id,
+                        ],
+                    ),
                 ],
             }
         )
@@ -143,10 +154,20 @@ class TestSecurityGroups(TransactionCase):
         ):
             for operation in ("read", "write", "create", "unlink"):
                 with self.subTest(model=model_name, operation=operation):
-                    self.assertFalse(self.env[model_name].with_user(hr_manager).has_access(operation))
-                    # El historial de asignaciones es de solo lectura, también para el rol
-                    allowed = model_name != "inventory.asset.history" or operation == "read"
-                    self.assertEqual(self.env[model_name].with_user(inventory_admin).has_access(operation), allowed)
+                    self.assertFalse(
+                        self.env[model_name].with_user(hr_manager).has_access(operation)
+                    )
+                    # El historial de asignaciones es de solo lectura, también para el
+                    # rol
+                    allowed = (
+                        model_name != "inventory.asset.history" or operation == "read"
+                    )
+                    self.assertEqual(
+                        self.env[model_name]
+                        .with_user(inventory_admin)
+                        .has_access(operation),
+                        allowed,
+                    )
 
     def test_employee_asset_fields_require_role(self):
         """RRHH sin el rol puede leer empleados, pero no sus datos de inventario"""
@@ -158,7 +179,9 @@ class TestSecurityGroups(TransactionCase):
             }
         )
         employee = self.env["hr.employee"].create({"name": "Empleado"})
-        self.env["inventory.asset"].create({"nombre": "Portátil", "responsable_empleado_id": employee.id})
+        self.env["inventory.asset"].create(
+            {"nombre": "Portátil", "responsable_empleado_id": employee.id}
+        )
         self.env.flush_all()
         self.env.invalidate_all()
         employee = employee.with_user(hr_user)
@@ -180,17 +203,29 @@ class TestSecurityGroups(TransactionCase):
         """Sin el rol no se puede deducir quién tiene activos filtrando empleados"""
         group_hr = self.env.ref("hr.group_hr_user").id
         group_inventory = self.env.ref("Inventario.group_inventory_admin").id
-        hr_user = self.env["res.users"].create({"name": "HR", "login": "hr_search", "groups_id": [(6, 0, [group_hr])]})
-        both = self.env["res.users"].create({"name": "Both", "login": "both_search", "groups_id": [(6, 0, [group_hr, group_inventory])]})
+        hr_user = self.env["res.users"].create(
+            {"name": "HR", "login": "hr_search", "groups_id": [(6, 0, [group_hr])]}
+        )
+        both = self.env["res.users"].create(
+            {
+                "name": "Both",
+                "login": "both_search",
+                "groups_id": [(6, 0, [group_hr, group_inventory])],
+            }
+        )
         employee = self.env["hr.employee"].create({"name": "Empleado"})
-        self.env["inventory.asset"].create({"nombre": "Portátil", "responsable_empleado_id": employee.id})
+        self.env["inventory.asset"].create(
+            {"nombre": "Portátil", "responsable_empleado_id": employee.id}
+        )
         self.env.flush_all()
 
         domain = [("current_responsible_asset_ids", "!=", False)]
         nested = [("parent_id", "any", domain)]
         Employee = self.env["hr.employee"]
         self.assertIn(employee, Employee.with_user(both).search(domain))
-        self.assertIn(employee, Employee.with_user(hr_user).search([("name", "=", "Empleado")]))
+        self.assertIn(
+            employee, Employee.with_user(hr_user).search([("name", "=", "Empleado")])
+        )
         for search_domain in (
             domain,
             ["!", *domain],
@@ -204,6 +239,10 @@ class TestSecurityGroups(TransactionCase):
                 with self.assertRaises(AccessError):
                     Employee.with_user(hr_user).search(search_domain)
                 with self.assertRaises(AccessError):
-                    Employee.with_user(hr_user).read_group(search_domain, ["id:count"], ["department_id"])
+                    Employee.with_user(hr_user).read_group(
+                        search_domain, ["id:count"], ["department_id"]
+                    )
         with self.assertRaises(AccessError):
-            self.env["hr.department"].with_user(hr_user).search([("member_ids.current_responsible_asset_ids", "!=", False)])
+            self.env["hr.department"].with_user(hr_user).search(
+                [("member_ids.current_responsible_asset_ids", "!=", False)]
+            )

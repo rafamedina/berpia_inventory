@@ -6,7 +6,7 @@ from odoo.tests.common import TransactionCase
 
 class TestBusinessRobustness(TransactionCase):
     def setUp(self):
-        super(TestBusinessRobustness, self).setUp()
+        super().setUp()
         self.Category = self.env["inventory.category"]
         self.Subcategory = self.env["inventory.subcategory"]
         self.Location = self.env["inventory.location"]
@@ -24,7 +24,9 @@ class TestBusinessRobustness(TransactionCase):
 
         # Setup basic data
         self.cat = self.Category.create({"nombre": "EQUIPOS", "codigo": "HW"})
-        self.subcat = self.Subcategory.create({"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id})
+        self.subcat = self.Subcategory.create(
+            {"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id}
+        )
         self.loc = self.Location.create({"nombre": "Oficina Central", "codigo": "OFC"})
 
         self.asset = self.Asset.create(
@@ -38,12 +40,16 @@ class TestBusinessRobustness(TransactionCase):
 
     def test_prevent_category_deletion_with_assets(self):
         """No se debe permitir borrar una categoría si tiene activos."""
-        with self.assertRaises(UserError, msg="Debería prohibir el borrado de categoría con activos"):
+        with self.assertRaises(
+            UserError, msg="Debería prohibir el borrado de categoría con activos"
+        ):
             self.cat.unlink()
 
     def test_prevent_location_deletion_with_assets(self):
         """No se debe permitir borrar una ubicación si tiene activos."""
-        with self.assertRaises(UserError, msg="Debería prohibir el borrado de ubicación con activos"):
+        with self.assertRaises(
+            UserError, msg="Debería prohibir el borrado de ubicación con activos"
+        ):
             self.loc.unlink()
 
     def test_enforce_unique_asset_id(self):
@@ -87,7 +93,9 @@ class TestBusinessRobustness(TransactionCase):
                 self.Asset.flush_model()
 
     def test_restrict_done_maintenance_deletion(self):
-        """No se debe permitir borrar mantenimientos en estado 'Hecho' por usuarios no-admin."""
+        """No se debe permitir borrar mantenimientos en estado 'Hecho' por usuarios no-
+        admin.
+        """
         plan = self.env["plans.asset"].create(
             {
                 "nombre": "Plan Test",
@@ -95,10 +103,14 @@ class TestBusinessRobustness(TransactionCase):
                 "subcategoria_id": self.subcat.id,
             }
         )
-        maintenance = self.Maintenance.create({"asset_id": self.asset.id, "plan_id": plan.id, "state": "done"})
+        maintenance = self.Maintenance.create(
+            {"asset_id": self.asset.id, "plan_id": plan.id, "state": "done"}
+        )
 
         # Intentar borrar con usuario estándar
-        with self.assertRaises(UserError, msg="No se puede borrar un mantenimiento finalizado"):
+        with self.assertRaises(
+            UserError, msg="No se puede borrar un mantenimiento finalizado"
+        ):
             maintenance.with_user(self.user_standard).unlink()
 
         # El administrador SI debería poder borrarlo

@@ -5,9 +5,13 @@ from odoo.tests.common import TransactionCase
 
 class TestAssetQR(TransactionCase):
     def setUp(self):
-        super(TestAssetQR, self).setUp()
-        self.category = self.env["inventory.category"].create({"nombre": "Computadoras", "codigo": "COMP"})
-        self.subcategory = self.env["inventory.subcategory"].create({"nombre": "Laptops", "codigo": "LAP", "categoria_id": self.category.id})
+        super().setUp()
+        self.category = self.env["inventory.category"].create(
+            {"nombre": "Computadoras", "codigo": "COMP"}
+        )
+        self.subcategory = self.env["inventory.subcategory"].create(
+            {"nombre": "Laptops", "codigo": "LAP", "categoria_id": self.category.id}
+        )
         self.asset = self.env["inventory.asset"].create(
             {
                 "nombre": "Laptop HP",

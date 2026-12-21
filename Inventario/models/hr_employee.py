@@ -60,7 +60,10 @@ class HrEmployee(models.Model):
     def _compute_asset_count(self):
         for employee in self:
             # Contamos activos únicos donde es responsable o propietario
-            assets = employee.current_responsible_asset_ids | employee.current_owner_asset_ids
+            assets = (
+                employee.current_responsible_asset_ids
+                | employee.current_owner_asset_ids
+            )
             employee.asset_count = len(assets)
 
     def action_view_employee_assets(self):
@@ -69,11 +72,15 @@ class HrEmployee(models.Model):
         Usamos la acción personalizada que ya existe pero filtrando por el empleado.
         """
         self.ensure_one()
-        action = self.env["ir.actions.act_window"]._for_xml_id("Inventario.action_inventory_employee")
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "Inventario.action_inventory_employee"
+        )
         # Forzamos que abra este empleado específico en modo formulario
         action["res_id"] = self.id
         action["view_mode"] = "form"
-        action["views"] = [(self.env.ref("Inventario.view_employee_form_inventory_simple").id, "form")]
+        action["views"] = [
+            (self.env.ref("Inventario.view_employee_form_inventory_simple").id, "form")
+        ]
         return action
 
     @api.depends("asset_history_ids")
@@ -86,11 +93,18 @@ class HrEmployee(models.Model):
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None):
         """
-        El atributo "groups" impide leer los campos de inventario, pero no filtrar por ellos:
-        sin este control se podría deducir qué empleados tienen activos.
+        El atributo "groups" impide leer los campos de inventario, pero no filtrar
+        por ellos: sin este control se podría deducir qué empleados tienen activos.
         """
-        if not self.env.su and not self.env.user.has_group("Inventario.group_inventory_admin"):
+        if not self.env.su and not self.env.user.has_group(
+            "Inventario.group_inventory_admin"
+        ):
             for leaf in domain:
-                if isinstance(leaf, (list, tuple)) and str(leaf[0]).split(".")[0] in INVENTORY_EMPLOYEE_FIELDS:
-                    raise AccessError("No tienes permiso para filtrar empleados por sus activos de inventario.")
+                if (
+                    isinstance(leaf, (list, tuple))
+                    and str(leaf[0]).split(".")[0] in INVENTORY_EMPLOYEE_FIELDS
+                ):
+                    raise AccessError(
+                        "No tienes permiso para filtrar empleados por sus activos de inventario."
+                    )
         return super()._search(domain, offset, limit, order)

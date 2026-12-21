@@ -11,10 +11,18 @@ class TestDataProtection(common.TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.inventory_admin = self._create_user("inv_protection", "Inventario.group_inventory_admin")
-        self.cat = self.env["inventory.category"].create({"nombre": "EQUIPOS", "codigo": "HW"})
-        self.subcat = self.env["inventory.subcategory"].create({"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id})
-        self.loc = self.env["inventory.location"].create({"nombre": "Oficina", "codigo": "OFI"})
+        self.inventory_admin = self._create_user(
+            "inv_protection", "Inventario.group_inventory_admin"
+        )
+        self.cat = self.env["inventory.category"].create(
+            {"nombre": "EQUIPOS", "codigo": "HW"}
+        )
+        self.subcat = self.env["inventory.subcategory"].create(
+            {"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id}
+        )
+        self.loc = self.env["inventory.location"].create(
+            {"nombre": "Oficina", "codigo": "OFI"}
+        )
         self.plan = self.env["plans.asset"].create(
             {
                 "nombre": "Plan",
@@ -23,12 +31,21 @@ class TestDataProtection(common.TransactionCase):
                 "tarea_ids": [(0, 0, {"name": "Tarea 1"})],
             }
         )
-        # Todo se ejecuta con el rol de inventario, sin derechos de administración de Odoo
+        # Todo se ejecuta con el rol de inventario, sin derechos de administración de
+        # Odoo
         self.asset = self._create_asset()
 
     def _create_user(self, login, *groups, **values):
         groups = [self.env.ref(xmlid).id for xmlid in ("base.group_user", *groups)]
-        return self.env["res.users"].create({"name": login, "login": login, "email": f"{login}@example.com", "groups_id": [(6, 0, groups)], **values})
+        return self.env["res.users"].create(
+            {
+                "name": login,
+                "login": login,
+                "email": f"{login}@example.com",
+                "groups_id": [(6, 0, groups)],
+                **values,
+            }
+        )
 
     def _create_asset(self, **values):
         return (
@@ -76,9 +93,15 @@ class TestDataProtection(common.TransactionCase):
         self.assertFalse(self.asset.exists())
 
     def test_history_is_read_only_but_still_recorded(self):
-        first, second = self.env["hr.employee"].create([{"name": "Ana"}, {"name": "Luis"}])
-        asset = self._create_asset(responsable_empleado_id=first.id, propietario_empleado_id=first.id)
-        asset.write({"responsable_empleado_id": second.id, "propietario_empleado_id": second.id})
+        first, second = self.env["hr.employee"].create(
+            [{"name": "Ana"}, {"name": "Luis"}]
+        )
+        asset = self._create_asset(
+            responsable_empleado_id=first.id, propietario_empleado_id=first.id
+        )
+        asset.write(
+            {"responsable_empleado_id": second.id, "propietario_empleado_id": second.id}
+        )
 
         history = asset.history_ids
         self.assertEqual(len(history), 4)
@@ -89,7 +112,9 @@ class TestDataProtection(common.TransactionCase):
             history.write({"date": "2000-01-01"})
 
     def test_history_keeps_name_of_deleted_employee(self):
-        first, second = self.env["hr.employee"].create([{"name": "Ana"}, {"name": "Luis"}])
+        first, second = self.env["hr.employee"].create(
+            [{"name": "Ana"}, {"name": "Luis"}]
+        )
         asset = self._create_asset(responsable_empleado_id=first.id)
         asset.responsable_empleado_id = second
         (first | second).unlink()
@@ -97,7 +122,9 @@ class TestDataProtection(common.TransactionCase):
 
         self.assertFalse(asset.history_ids.new_employee_id)
         last, initial = asset.history_ids
-        self.assertEqual((last.old_employee_name, last.new_employee_name), ("Ana", "Luis"))
+        self.assertEqual(
+            (last.old_employee_name, last.new_employee_name), ("Ana", "Luis")
+        )
         self.assertEqual(initial.new_employee_name, "Ana")
 
     # --- Mantenimientos cerrados ---
@@ -108,9 +135,13 @@ class TestDataProtection(common.TransactionCase):
             "reabrir": lambda: maintenance.write({"state": "in_progress"}),
             "cambiar fecha": lambda: maintenance.write({"fecha_fin": "2000-01-01"}),
             "borrar línea": line.unlink,
-            "borrar línea desde la ficha": lambda: maintenance.write({"checklist_line_ids": [(2, line.id, 0)]}),
+            "borrar línea desde la ficha": lambda: maintenance.write(
+                {"checklist_line_ids": [(2, line.id, 0)]}
+            ),
             "desmarcar línea": lambda: line.write({"is_done": True}),
-            "añadir línea": lambda: maintenance.write({"checklist_line_ids": [(0, 0, {"name": "Nueva"})]}),
+            "añadir línea": lambda: maintenance.write(
+                {"checklist_line_ids": [(0, 0, {"name": "Nueva"})]}
+            ),
         }
         for name, action in forbidden.items():
             with self.subTest(action=name), self.assertRaises(UserError):
@@ -130,10 +161,17 @@ class TestDataProtection(common.TransactionCase):
         self.assertEqual(maintenance.checklist_line_ids.mapped("is_done"), [True])
 
     def test_finish_asset_linked_to_closed_maintenance(self):
-        """Activos duplicados con versiones antiguas: comparten un mantenimiento ya cerrado"""
+        """Activos duplicados con versiones antiguas: comparten un mantenimiento ya
+        cerrado
+        """
         maintenance = self._close_maintenance()
         self.env.flush_all()
-        self.asset.sudo().write({"estado_mantenimiento_proceso": "en_proceso", "mantenimiento_activo_id": maintenance.id})
+        self.asset.sudo().write(
+            {
+                "estado_mantenimiento_proceso": "en_proceso",
+                "mantenimiento_activo_id": maintenance.id,
+            }
+        )
         self.asset.action_finish_maintenance()
         self.assertFalse(self.asset.mantenimiento_activo_id)
 
@@ -146,24 +184,43 @@ class TestDataProtection(common.TransactionCase):
         self.assertEqual(self.asset.estado_mantenimiento_proceso, "en_proceso")
 
     def test_maintenance_buttons_depend_on_active_maintenance(self):
-        """Un activo que quedó bloqueado "En proceso" debe poder iniciar otro mantenimiento"""
-        arch = self.env["inventory.asset"].get_view(self.env.ref("Inventario.view_inventory_asset_form").id)["arch"]
+        """Un activo que quedó bloqueado "En proceso" debe poder iniciar otro
+        mantenimiento
+        """
+        arch = self.env["inventory.asset"].get_view(
+            self.env.ref("Inventario.view_inventory_asset_form").id
+        )["arch"]
         self.assertIn('invisible="mantenimiento_activo_id"', arch)
         self.assertIn('invisible="not mantenimiento_activo_id"', arch)
 
     # --- Datos maestros ---
     def test_master_data_in_use_cannot_be_deleted(self):
-        category = self.env["inventory.category"].create({"nombre": "Otra", "codigo": "OT"})
-        subcategory = self.env["inventory.subcategory"].create({"nombre": "Sub", "codigo": "SUB", "categoria_id": category.id})
-        location = self.env["inventory.location"].create({"nombre": "Almacén", "codigo": "ALM"})
-        asset = self._create_asset(categoria_id=category.id, subcategoria_id=subcategory.id, ubicacion_id=location.id, plan_id=False)
+        category = self.env["inventory.category"].create(
+            {"nombre": "Otra", "codigo": "OT"}
+        )
+        subcategory = self.env["inventory.subcategory"].create(
+            {"nombre": "Sub", "codigo": "SUB", "categoria_id": category.id}
+        )
+        location = self.env["inventory.location"].create(
+            {"nombre": "Almacén", "codigo": "ALM"}
+        )
+        asset = self._create_asset(
+            categoria_id=category.id,
+            subcategoria_id=subcategory.id,
+            ubicacion_id=location.id,
+            plan_id=False,
+        )
         for archived in (False, True):
             asset.active = not archived
             for record in (subcategory, category, location):
-                with self.subTest(model=record._name, archived=archived), self.assertRaises(UserError):
+                with (
+                    self.subTest(model=record._name, archived=archived),
+                    self.assertRaises(UserError),
+                ):
                     record.with_user(self.inventory_admin).unlink()
 
-        # Borrar la categoría también borraría la subcategoría, aunque el activo tenga otra categoría
+        # Borrar la categoría también borraría la subcategoría, aunque el activo tenga
+        # otra categoría
         asset.categoria_id = self.cat
         with self.assertRaises(UserError):
             category.unlink()
@@ -175,9 +232,18 @@ class TestDataProtection(common.TransactionCase):
 
     # --- Usuarios sin email ---
     def test_maintenance_without_user_email(self):
-        user = self._create_user("inv_no_email", "Inventario.group_inventory_admin", email=False)
-        responsible = self.env["hr.employee"].create({"name": "Ana", "user_id": self.inventory_admin.id})
-        self.asset.write({"responsable_empleado_id": responsible.id, "proximo_mantenimiento": date.today()})
+        user = self._create_user(
+            "inv_no_email", "Inventario.group_inventory_admin", email=False
+        )
+        responsible = self.env["hr.employee"].create(
+            {"name": "Ana", "user_id": self.inventory_admin.id}
+        )
+        self.asset.write(
+            {
+                "responsable_empleado_id": responsible.id,
+                "proximo_mantenimiento": date.today(),
+            }
+        )
         self.env["inventory.asset"].check_maintenance_dates()
         self.assertTrue(self.asset.activity_ids)
 
@@ -189,27 +255,43 @@ class TestDataProtection(common.TransactionCase):
         asset.action_finish_maintenance()
 
         self.assertEqual(asset.estado_mantenimiento_proceso, "realizado")
-        message = asset.message_ids.filtered(lambda m: "registrado en el historial" in m.body)
+        message = asset.message_ids.filtered(
+            lambda m: "registrado en el historial" in m.body
+        )
         self.assertEqual(message.author_id, user.partner_id)
 
     # --- Propietario ---
     def test_owned_asset_cannot_be_archived_or_deleted(self):
-        """El bloqueo indica a quién pertenece el activo, y desaparece al quitar el propietario"""
+        """El bloqueo indica a quién pertenece el activo, y desaparece al quitar el
+        propietario
+        """
         employee = self.env["hr.employee"].create({"name": "Ana"})
         department = self.env["hr.department"].create({"name": "Sistemas"})
-        by_department = {"tipo_propietario": "departamento", "propietario_departamento_id": department.id}
+        by_department = {
+            "tipo_propietario": "departamento",
+            "propietario_departamento_id": department.id,
+        }
         for values, owner in (
             ({"propietario_empleado_id": employee.id}, "todavía pertenece a Ana"),
             (by_department, "pertenece al departamento de Sistemas"),
         ):
             asset = self._create_asset(**values)
             with self.subTest(owner=owner):
-                with self.assertRaisesRegex(UserError, f"No puedes dar de baja 'Portátil' porque {owner}"):
+                with self.assertRaisesRegex(
+                    UserError, f"No puedes dar de baja 'Portátil' porque {owner}"
+                ):
                     asset.action_archive()
-                with self.assertRaisesRegex(UserError, f"No puedes eliminar 'Portátil' porque {owner}"):
+                with self.assertRaisesRegex(
+                    UserError, f"No puedes eliminar 'Portátil' porque {owner}"
+                ):
                     asset.unlink()
                 self.assertTrue(asset.active)
 
-                asset.write({"propietario_empleado_id": False, "propietario_departamento_id": False})
+                asset.write(
+                    {
+                        "propietario_empleado_id": False,
+                        "propietario_departamento_id": False,
+                    }
+                )
                 asset.action_archive()
                 self.assertFalse(asset.active)

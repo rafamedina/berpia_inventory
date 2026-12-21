@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Planes de mantenimiento: formulario con tareas y avisos, lista y acción. -->
 <odoo>
     <record id="view_plans_asset_form" model="ir.ui.view">
@@ -7,36 +7,51 @@
         <field name="arch" type="xml">
             <form string="Plan de Mantenimiento">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivado (Baja)" bg_color="bg-danger" invisible="active == True"/>
+                    <widget
+                        name="web_ribbon"
+                        title="Archivado (Baja)"
+                        bg_color="bg-danger"
+                        invisible="active == True"
+                    />
                     <div class="oe_title">
-                        <h1><field name="identificador"/></h1>
-                        <h2><field name="nombre" placeholder="Ej. Revisión Servidores"/></h2>
+                        <h1>
+                            <field name="identificador" />
+                        </h1>
+                        <h2>
+                            <field
+                                name="nombre"
+                                placeholder="Ej. Revisión Servidores"
+                            />
+                        </h2>
                     </div>
                     <group>
                         <group string="Configuración Principal">
-                            <field name="active" invisible="1"/>
-                            <field name="categoria_id" widget="selection"/>
-                            <field name="subcategoria_id" widget="selection"/>
-                            <field name="periodicidad"/>
+                            <field name="active" invisible="1" />
+                            <field name="categoria_id" widget="selection" />
+                            <field name="subcategoria_id" widget="selection" />
+                            <field name="periodicidad" />
                         </group>
                         <group string="Alertas de Atraso">
-                            <field name="alerta_recurrente"/>
+                            <field name="alerta_recurrente" />
                         </group>
                     </group>
                     <notebook>
                         <page string="Lista de Tareas (Checklist)">
                             <field name="tarea_ids">
                                 <list editable="bottom">
-                                    <field name="name" string="Descripción de la tarea"/>
+                                    <field
+                                        name="name"
+                                        string="Descripción de la tarea"
+                                    />
                                 </list>
                             </field>
                         </page>
                         <page string="Alertas Previas (Notificaciones)">
                             <field name="alerta_ids">
                                 <list editable="bottom">
-                                    <field name="valor" string="Avisar"/>
-                                    <field name="unidad" string="Unidad de tiempo"/>
-                                    <field name="name" column_invisible="True"/>
+                                    <field name="valor" string="Avisar" />
+                                    <field name="unidad" string="Unidad de tiempo" />
+                                    <field name="name" column_invisible="True" />
                                 </list>
                             </field>
                         </page>
@@ -51,18 +66,18 @@
         <field name="model">plans.asset</field>
         <field name="arch" type="xml">
             <list string="Planes">
-                <field name="identificador" decoration-bf="1"/>
-                <field name="nombre"/>
-                <field name="categoria_id"/>
-                <field name="subcategoria_id"/>
-                <field name="periodicidad"/>
+                <field name="identificador" decoration-bf="1" />
+                <field name="nombre" />
+                <field name="categoria_id" />
+                <field name="subcategoria_id" />
+                <field name="periodicidad" />
             </list>
         </field>
     </record>
 
     <record id="action_plans_asset" model="ir.actions.act_window">
         <field name="name">Planes de Mantenimiento</field>
-        <field name="res_model" >plans.asset</field>
+        <field name="res_model">plans.asset</field>
         <field name="view_mode">list,form</field>
     </record>
 </odoo>

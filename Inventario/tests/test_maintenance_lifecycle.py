@@ -8,7 +8,7 @@ from odoo.tests import common
 
 class TestMaintenanceLifecycle(common.TransactionCase):
     def setUp(self):
-        super(TestMaintenanceLifecycle, self).setUp()
+        super().setUp()
         self.Category = self.env["inventory.category"]
         self.Subcategory = self.env["inventory.subcategory"]
         self.Location = self.env["inventory.location"]
@@ -18,7 +18,9 @@ class TestMaintenanceLifecycle(common.TransactionCase):
 
         # Setup basic data
         self.cat = self.Category.create({"nombre": "EQUIPOS", "codigo": "HW"})
-        self.subcat = self.Subcategory.create({"nombre": "Servidor", "codigo": "SRV", "categoria_id": self.cat.id})
+        self.subcat = self.Subcategory.create(
+            {"nombre": "Servidor", "codigo": "SRV", "categoria_id": self.cat.id}
+        )
         self.loc = self.Location.create({"nombre": "Data Center", "codigo": "DC"})
 
         # Create a maintenance plan: Monthly (30 days)
@@ -32,7 +34,9 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         )
 
         # Create an employee with a user linked
-        self.user = self.env["res.users"].create({"name": "Maintenance Tech", "login": "tech", "email": "tech@example.com"})
+        self.user = self.env["res.users"].create(
+            {"name": "Maintenance Tech", "login": "tech", "email": "tech@example.com"}
+        )
         self.tech = self.Employee.create({"name": "John Tech", "user_id": self.user.id})
 
         # Create the asset
@@ -56,12 +60,18 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         self.asset.proximo_mantenimiento = hoy
         self.Asset.check_maintenance_dates()
 
-        activities = self.env["mail.activity"].search([("res_id", "=", self.asset.id), ("res_model", "=", "inventory.asset")])
-        self.assertTrue(activities, "An activity should have been created for maintenance due today")
+        activities = self.env["mail.activity"].search(
+            [("res_id", "=", self.asset.id), ("res_model", "=", "inventory.asset")]
+        )
+        self.assertTrue(
+            activities, "An activity should have been created for maintenance due today"
+        )
         self.assertIn("¡Mantenimiento HOY!", activities[0].summary)
 
         # Case 2: Maintenance is due in the future (matching an alert)
-        self.env["plans.alert"].create({"plan_id": self.plan.id, "valor": 1, "unidad": "weeks"})
+        self.env["plans.alert"].create(
+            {"plan_id": self.plan.id, "valor": 1, "unidad": "weeks"}
+        )
 
         self.asset.proximo_mantenimiento = hoy + timedelta(days=7)
         self.Asset.check_maintenance_dates()
@@ -79,12 +89,16 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         )
 
     def test_maintenance_alert_not_duplicated(self):
-        """Si la tarea programada se ejecuta dos veces el mismo día, el aviso no se repite"""
+        """Si la tarea programada se ejecuta dos veces el mismo día, el aviso no se
+        repite
+        """
         self.asset.proximo_mantenimiento = date.today()
         self.Asset.check_maintenance_dates()
         self.Asset.check_maintenance_dates()
 
-        activities = self.env["mail.activity"].search([("res_id", "=", self.asset.id), ("res_model", "=", "inventory.asset")])
+        activities = self.env["mail.activity"].search(
+            [("res_id", "=", self.asset.id), ("res_model", "=", "inventory.asset")]
+        )
         self.assertEqual(len(activities), 1)
 
     def test_maintenance_done_flow(self):
@@ -95,7 +109,9 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         # Call the action
         self.asset.action_maintenance_done()
 
-        self.assertEqual(self.asset.ultimomantenimiento, hoy, "Last maintenance date should be today")
+        self.assertEqual(
+            self.asset.ultimomantenimiento, hoy, "Last maintenance date should be today"
+        )
         expected_next = hoy + timedelta(days=30)
         self.assertEqual(
             self.asset.proximo_mantenimiento,
@@ -118,7 +134,14 @@ class TestMaintenanceLifecycle(common.TransactionCase):
                 "login": "inventory_admin_alerts",
                 "email": "inventory_admin_alerts@example.com",
                 "groups_id": [
-                    (6, 0, [self.env.ref("base.group_user").id, self.env.ref("Inventario.group_inventory_admin").id]),
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref("Inventario.group_inventory_admin").id,
+                        ],
+                    ),
                 ],
             }
         )
@@ -127,14 +150,20 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         self.assertEqual(len(self.asset.activity_ids), 1)
 
         # Una actividad de otro tipo no es una alerta y debe seguir abierta
-        call = self.asset.activity_schedule("mail.mail_activity_data_call", user_id=self.user.id)
+        call = self.asset.activity_schedule(
+            "mail.mail_activity_data_call", user_id=self.user.id
+        )
 
         asset = self.asset.with_user(inventory_admin)
         asset.action_start_maintenance()
         asset.action_finish_maintenance()
 
         self.asset.invalidate_recordset(["activity_ids"])
-        self.assertEqual(self.asset.activity_ids, call, "Las alertas de mantenimiento deberían haberse cerrado")
+        self.assertEqual(
+            self.asset.activity_ids,
+            call,
+            "Las alertas de mantenimiento deberían haberse cerrado",
+        )
 
     def test_alert_without_role_hides_asset_data(self):
         """El responsable sin el rol recibe el aviso, pero sin datos del activo"""
@@ -142,19 +171,32 @@ class TestMaintenanceLifecycle(common.TransactionCase):
         for notification_type in ("email", "inbox"):
             with self.subTest(notification_type=notification_type):
                 self.user.notification_type = notification_type
-                last_message = self.env["mail.message"].search([], order="id desc", limit=1)
+                last_message = self.env["mail.message"].search(
+                    [], order="id desc", limit=1
+                )
                 self.Asset.check_maintenance_dates()
 
-                activity = self.asset.activity_ids.filtered(lambda a: a.user_id == self.user)
+                activity = self.asset.activity_ids.filtered(
+                    lambda a: a.user_id == self.user
+                )
                 self.assertEqual(len(activity), 1)
                 self.assertEqual(activity.summary, "¡Mantenimiento HOY!")
-                messages = self.env["mail.message"].search([("id", ">", last_message.id), ("partner_ids", "in", self.user.partner_id.ids)])
-                self.assertEqual(len(messages), 1, "El responsable debe recibir una notificación")
+                messages = self.env["mail.message"].search(
+                    [
+                        ("id", ">", last_message.id),
+                        ("partner_ids", "in", self.user.partner_id.ids),
+                    ]
+                )
+                self.assertEqual(
+                    len(messages), 1, "El responsable debe recibir una notificación"
+                )
                 # Odoo muestra en la bandeja el nombre real del documento vinculado
                 self.assertFalse(messages.model)
                 self.assertFalse(messages.res_id)
 
-                mails = self.env["mail.mail"].search([("mail_message_id", "in", messages.ids)])
+                mails = self.env["mail.mail"].search(
+                    [("mail_message_id", "in", messages.ids)]
+                )
                 texts = [
                     activity.res_name,
                     activity.note,
@@ -165,10 +207,18 @@ class TestMaintenanceLifecycle(common.TransactionCase):
                     *mails.mapped("body_html"),
                 ]
                 for text in filter(None, texts):
-                    for secret in (self.asset.nombre, self.asset.identificador_final, self.plan.nombre):
+                    for secret in (
+                        self.asset.nombre,
+                        self.asset.identificador_final,
+                        self.plan.nombre,
+                    ):
                         self.assertNotIn(secret, text)
 
-                self.assertNotIn(self.user.partner_id, self.asset.message_partner_ids, "Como seguidor recibiría mensajes del activo")
+                self.assertNotIn(
+                    self.user.partner_id,
+                    self.asset.message_partner_ids,
+                    "Como seguidor recibiría mensajes del activo",
+                )
                 activity.with_user(self.user).action_done()
                 self.assertFalse(self.asset.activity_ids)
 

@@ -5,7 +5,7 @@ from odoo.tests import common
 
 class TestAssetTraceability(common.TransactionCase):
     def setUp(self):
-        super(TestAssetTraceability, self).setUp()
+        super().setUp()
         # Create some employees for testing
         self.employee_1 = self.env["hr.employee"].create({"name": "Employee 1"})
         self.employee_2 = self.env["hr.employee"].create({"name": "Employee 2"})
@@ -39,7 +39,8 @@ class TestAssetTraceability(common.TransactionCase):
         """Test that changing an asset's responsible/owner triggers history logging"""
         self.asset.write({"responsable_empleado_id": self.employee_2.id})
 
-        # We expect 2 records now: the initial one from create() and the new one from write()
+        # We expect 2 records now: the initial one from create() and the new one from
+        # write()
         history = self.env["inventory.asset.history"].search(
             [("asset_id", "=", self.asset.id), ("role", "=", "responsible")],
             order="id desc",

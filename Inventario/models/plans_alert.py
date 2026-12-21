@@ -2,7 +2,9 @@ from odoo import api, fields, models
 
 
 class PlansAlert(models.Model):
-    """Antelación con la que un plan avisa al responsable antes de la fecha de mantenimiento."""
+    """Antelación con la que un plan avisa al responsable antes de la fecha de
+    mantenimiento.
+    """
 
     _name = "plans.alert"
     _description = "Reglas de Alertas"

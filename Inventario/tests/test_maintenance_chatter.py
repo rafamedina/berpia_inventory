@@ -6,7 +6,7 @@ from odoo.tests import common
 
 class TestMaintenanceChatter(common.TransactionCase):
     def setUp(self):
-        super(TestMaintenanceChatter, self).setUp()
+        super().setUp()
         self.Category = self.env["inventory.category"]
         self.Subcategory = self.env["inventory.subcategory"]
         self.Location = self.env["inventory.location"]
@@ -16,7 +16,9 @@ class TestMaintenanceChatter(common.TransactionCase):
 
         # Setup basic data
         self.cat = self.Category.create({"nombre": "TEST", "codigo": "T"})
-        self.subcat = self.Subcategory.create({"nombre": "TEST", "codigo": "T", "categoria_id": self.cat.id})
+        self.subcat = self.Subcategory.create(
+            {"nombre": "TEST", "codigo": "T", "categoria_id": self.cat.id}
+        )
         self.loc = self.Location.create({"nombre": "TEST", "codigo": "T"})
 
         self.asset = self.Asset.create(
@@ -57,7 +59,11 @@ class TestMaintenanceChatter(common.TransactionCase):
 
         # Verify a new message was posted to the maintenance record
         new_message_count = len(self.maintenance.message_ids)
-        self.assertGreater(new_message_count, initial_message_count, "Should have posted a message to the parent chatter")
+        self.assertGreater(
+            new_message_count,
+            initial_message_count,
+            "Should have posted a message to the parent chatter",
+        )
 
         # Verify message content
         last_message = self.maintenance.message_ids[0].body
@@ -65,7 +71,9 @@ class TestMaintenanceChatter(common.TransactionCase):
         self.assertIn("Updated notes after completion", last_message)
 
     def test_maintenance_general_notes_tracking(self):
-        """Verify that changing general notes is logged once on the maintenance and once on the asset"""
+        """Verify that changing general notes is logged once on the maintenance and once
+        on the asset
+        """
         self.flush_tracking()
         maintenance_messages = self.maintenance.message_ids
         asset_messages = self.asset.message_ids
@@ -75,7 +83,9 @@ class TestMaintenanceChatter(common.TransactionCase):
 
         message = self.maintenance.message_ids - maintenance_messages
         self.assertEqual(len(message), 1)
-        self.assertEqual(message.sudo().tracking_value_ids.new_value_text, "Some general notes added")
+        self.assertEqual(
+            message.sudo().tracking_value_ids.new_value_text, "Some general notes added"
+        )
         message = self.asset.message_ids - asset_messages
         self.assertEqual(len(message), 1)
         self.assertIn("Some general notes added", message.body)

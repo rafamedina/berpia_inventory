@@ -6,8 +6,9 @@
     "author": "Wavext",
     "website": "https://www.wavext.io",
     "license": "OPL-1",
-    # hr_skills: no se usa directamente, pero sin ella Odoo registra errores al actualizar
-    # ("Missing model hr.employee.skill.report"), porque se instala sola junto con hr
+    # hr_skills: no se usa directamente, pero sin ella Odoo registra errores al
+    # actualizar ("Missing model hr.employee.skill.report"), porque se instala sola
+    # junto con hr
     "depends": ["base", "mail", "hr", "hr_skills"],
     "external_dependencies": {"python": ["qrcode"]},
     "data": [

@@ -5,10 +5,13 @@ from odoo.http import request
 
 
 class InventoryController(http.Controller):
-    @http.route("/inventory/asset/print/<int:asset_id>", auth="user", type="http", website=True)
+    @http.route(
+        "/inventory/asset/print/<int:asset_id>", auth="user", type="http", website=True
+    )
     def print_asset_label(self, asset_id, **kw):
         """
-        Renders a preview page for the asset label and triggers the browser print dialog.
+        Renders a preview page for the asset label and triggers the browser print
+        dialog.
         """
         asset = request.env["inventory.asset"].browse(asset_id)
         if not asset.exists():

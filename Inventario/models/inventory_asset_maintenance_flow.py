@@ -33,9 +33,15 @@ class InventoryAsset(models.Model):
         copy=False,
     )
 
-    mantenimiento_activo_id = fields.Many2one("inventory.asset.maintenance", string="Mantenimiento Actual", readonly=True, copy=False)
+    mantenimiento_activo_id = fields.Many2one(
+        "inventory.asset.maintenance",
+        string="Mantenimiento Actual",
+        readonly=True,
+        copy=False,
+    )
 
-    # Campo relacionado para mostrar y editar las líneas del mantenimiento activo desde el activo
+    # Campo relacionado para mostrar y editar las líneas del mantenimiento activo desde
+    # el activo
     checklist_activo_ids = fields.One2many(
         "inventory.asset.maintenance.line",
         related="mantenimiento_activo_id.checklist_line_ids",
@@ -72,13 +78,21 @@ class InventoryAsset(models.Model):
     def action_maintenance_done(self):
         todo_type = self.env.ref("mail.mail_activity_data_todo")
         for asset in self:
-            dias = int(asset.plan_id.periodicidad) if asset.plan_id and asset.plan_id.periodicidad else 30
+            dias = (
+                int(asset.plan_id.periodicidad)
+                if asset.plan_id and asset.plan_id.periodicidad
+                else 30
+            )
             hoy = fields.Date.today()
             asset.ultimomantenimiento = hoy
             asset.proximo_mantenimiento = hoy + timedelta(days=dias)
-            asset._message_log(body=f"✅ Tarea completada. Próxima fecha: {asset.proximo_mantenimiento}")
+            asset._message_log(
+                body=f"✅ Tarea completada. Próxima fecha: {asset.proximo_mantenimiento}"
+            )
             # Comparamos por registro y no por nombre, que cambia según versión e idioma
-            activity_ids = asset.activity_ids.filtered(lambda a: a.activity_type_id == todo_type)
+            activity_ids = asset.activity_ids.filtered(
+                lambda a: a.activity_type_id == todo_type
+            )
             if activity_ids:
                 activity_ids.action_done()
 
@@ -91,10 +105,14 @@ class InventoryAsset(models.Model):
         """
         for asset in self:
             if not asset.plan_id:
-                raise UserError("Selecciona primero un plan de mantenimiento para este activo.")
+                raise UserError(
+                    "Selecciona primero un plan de mantenimiento para este activo."
+                )
 
             if asset.mantenimiento_activo_id:
-                raise UserError("⚠️ Ya hay un mantenimiento en proceso para este activo.")
+                raise UserError(
+                    "⚠️ Ya hay un mantenimiento en proceso para este activo."
+                )
 
             # Crear la instancia
             maintenance = self.env["inventory.asset.maintenance"].create(
@@ -121,7 +139,9 @@ class InventoryAsset(models.Model):
                 }
             )
 
-            asset._message_log(body=f"🛠️ Mantenimiento iniciado usando el plan: {asset.plan_id.nombre}")
+            asset._message_log(
+                body=f"🛠️ Mantenimiento iniciado usando el plan: {asset.plan_id.nombre}"
+            )
 
     def action_finish_maintenance(self):
         """
@@ -133,18 +153,25 @@ class InventoryAsset(models.Model):
         """
         for asset in self:
             if not asset.mantenimiento_activo_id:
-                raise UserError("⚠️ No hay ningún mantenimiento en proceso para finalizar.")
+                raise UserError(
+                    "⚠️ No hay ningún mantenimiento en proceso para finalizar."
+                )
 
             # Validar que todo el checklist esté hecho (opcional, pero recomendado)
-            if not all(asset.mantenimiento_activo_id.checklist_line_ids.mapped("is_done")):
-                asset._message_log(body="ℹ️ Finalizando mantenimiento con tareas pendientes.")
+            if not all(
+                asset.mantenimiento_activo_id.checklist_line_ids.mapped("is_done")
+            ):
+                asset._message_log(
+                    body="ℹ️ Finalizando mantenimiento con tareas pendientes."
+                )
 
             # Cerrar la instancia
             instance = asset.mantenimiento_activo_id
             if instance.state != "done":
                 instance.write({"state": "done", "fecha_fin": fields.Date.today()})
 
-            # Actualizar fechas del activo (reutilizando lógica de action_maintenance_done)
+            # Actualizar fechas del activo (reutilizando lógica de
+            # action_maintenance_done)
             asset.action_maintenance_done()
 
             # Limpiar activo y marcar como realizado
@@ -155,4 +182,6 @@ class InventoryAsset(models.Model):
                 }
             )
 
-            asset._message_log(body="✅ Proceso de mantenimiento finalizado y registrado en el historial.")
+            asset._message_log(
+                body="✅ Proceso de mantenimiento finalizado y registrado en el historial."
+            )

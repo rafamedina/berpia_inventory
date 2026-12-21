@@ -18,10 +18,14 @@ class InventoryLocation(models.Model):
 
     @api.constrains("codigo")
     def _check_codigo(self):
-        """Único, también entre los archivados, y sin puntos ni espacios: forma parte del ID estandarizado"""
+        """Único, también entre los archivados, y sin puntos ni espacios: forma parte
+        del ID estandarizado
+        """
         self.env["inventory.asset"]._check_codigo(self)
 
     def unlink(self):
         for record in self:
-            self.env["inventory.asset"]._check_not_in_use([("ubicacion_id", "=", record.id)], f"la localización '{record.nombre}'")
-        return super(InventoryLocation, self).unlink()
+            self.env["inventory.asset"]._check_not_in_use(
+                [("ubicacion_id", "=", record.id)], f"la localización '{record.nombre}'"
+            )
+        return super().unlink()

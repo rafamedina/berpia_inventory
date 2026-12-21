@@ -19,9 +19,15 @@ class InventoryAsset(models.Model):
                 continue
 
             user_to_notify = False
-            if asset.tipo_responsable == "empleado" and asset.responsable_empleado_id.user_id:
+            if (
+                asset.tipo_responsable == "empleado"
+                and asset.responsable_empleado_id.user_id
+            ):
                 user_to_notify = asset.responsable_empleado_id.user_id.id
-            elif asset.tipo_responsable == "departamento" and asset.responsable_departamento_id.manager_id.user_id:
+            elif (
+                asset.tipo_responsable == "departamento"
+                and asset.responsable_departamento_id.manager_id.user_id
+            ):
                 user_to_notify = asset.responsable_departamento_id.manager_id.user_id.id
 
             if not user_to_notify:
@@ -36,7 +42,9 @@ class InventoryAsset(models.Model):
                 msg = "¡Mantenimiento HOY!"
             elif dias_restantes > 0:
                 for alerta in plan.alerta_ids:
-                    dias_para_alerta = alerta.valor * (7 if alerta.unidad == "weeks" else 1)
+                    dias_para_alerta = alerta.valor * (
+                        7 if alerta.unidad == "weeks" else 1
+                    )
                     if dias_restantes == dias_para_alerta:
                         crear_alerta = True
                         msg = f"Recordatorio: Mantenimiento en {dias_restantes} días"
@@ -48,12 +56,17 @@ class InventoryAsset(models.Model):
                     msg = f"¡URGENTE! Mantenimiento atrasado por {dias_atraso} días"
 
             if crear_alerta:
-                asset._create_maintenance_alert(self.env["res.users"].browse(user_to_notify), msg)
+                asset._create_maintenance_alert(
+                    self.env["res.users"].browse(user_to_notify), msg
+                )
 
     def _create_maintenance_alert(self, user, summary):
-        """Avisa al responsable. Si no tiene el rol de inventario, el aviso no incluye datos del activo."""
+        """Avisa al responsable. Si no tiene el rol de inventario, el aviso no incluye
+        datos del activo.
+        """
         self.ensure_one()
-        # Si la tarea programada se ejecuta más de una vez al día, no se repite el mismo aviso
+        # Si la tarea programada se ejecuta más de una vez al día, no se repite el mismo
+        # aviso
         already_sent = self.env["mail.activity"].search_count(
             [
                 ("res_model", "=", self._name),
@@ -75,16 +88,27 @@ class InventoryAsset(models.Model):
             "date_deadline": self.proximo_mantenimiento,
         }
         if user.has_group("Inventario.group_inventory_admin"):
-            values["note"] = f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. ID: {self.identificador_final}"
+            values["note"] = (
+                f"Revisa el plan '{self.plan_id.nombre}' para: {self.nombre}. ID: {self.identificador_final}"
+            )
             self.env["mail.activity"].create(values)
             return
 
-        values["note"] = "Eres responsable de un activo con mantenimiento pendiente. Consulta los detalles con el Administrador Inventario."
+        values["note"] = (
+            "Eres responsable de un activo con mantenimiento pendiente. Consulta los detalles con el Administrador Inventario."
+        )
         # La notificación estándar queda vinculada al activo y Odoo mostraría su nombre:
         # se omite (mail_activity_quick_update) y se envía una sin vincular
-        activity = self.env["mail.activity"].with_context(mail_activity_quick_update=True).create(values)
+        activity = (
+            self.env["mail.activity"]
+            .with_context(mail_activity_quick_update=True)
+            .create(values)
+        )
         # Odoo calcula res_name al crear la actividad, por eso se sustituye después
         activity.res_name = "Activo de inventario"
-        self.env["mail.thread"].sudo().message_notify(partner_ids=user.partner_id.ids, subject=summary, body=values["note"])
-        # La actividad suscribe al usuario, que recibiría por email los mensajes del activo
+        self.env["mail.thread"].sudo().message_notify(
+            partner_ids=user.partner_id.ids, subject=summary, body=values["note"]
+        )
+        # La actividad suscribe al usuario, que recibiría por email los mensajes del
+        # activo
         self.message_unsubscribe(partner_ids=user.partner_id.ids)

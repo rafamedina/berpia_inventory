@@ -11,7 +11,9 @@ class InventoryAssetMaintenanceLine(models.Model):
     _description = "Línea de Checklist de Mantenimiento"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 
-    maintenance_id = fields.Many2one("inventory.asset.maintenance", string="Mantenimiento", ondelete="cascade")
+    maintenance_id = fields.Many2one(
+        "inventory.asset.maintenance", string="Mantenimiento", ondelete="cascade"
+    )
     name = fields.Char(string="Tarea", required=True, tracking=True)
     is_done = fields.Boolean(string="Hecho", default=False, tracking=True)
     image = fields.Binary(string="Imagen / Evidencia")
@@ -28,7 +30,8 @@ class InventoryAssetMaintenanceLine(models.Model):
         return super().unlink()
 
     def write(self, vals):
-        # Las notas y evidencias se pueden completar después del cierre: quedan registradas en el chatter
+        # Las notas y evidencias se pueden completar después del cierre: quedan
+        # registradas en el chatter
         if {"name", "is_done", "maintenance_id"} & vals.keys():
             self.maintenance_id._check_not_closed()
         # Post to parent maintenance AND asset chatter if notes or image changed
@@ -37,9 +40,13 @@ class InventoryAssetMaintenanceLine(models.Model):
             if "notes" in vals:
                 old_note = record.notes or "vacio"
                 new_note = vals["notes"] or "vacio"
-                changes.append(f"Notas de '{record.name}' cambiadas de '{old_note}' a '{new_note}'")
+                changes.append(
+                    f"Notas de '{record.name}' cambiadas de '{old_note}' a '{new_note}'"
+                )
             if "image" in vals:
-                changes.append(f"Se ha actualizado la imagen de la tarea '{record.name}'")
+                changes.append(
+                    f"Se ha actualizado la imagen de la tarea '{record.name}'"
+                )
 
             if changes and record.maintenance_id:
                 msg = " | ".join(changes)
@@ -48,7 +55,9 @@ class InventoryAssetMaintenanceLine(models.Model):
 
                 # Post to asset record
                 if record.maintenance_id.asset_id:
-                    asset_msg = f"Mantenimiento ({record.maintenance_id.display_name}): {msg}"
+                    asset_msg = (
+                        f"Mantenimiento ({record.maintenance_id.display_name}): {msg}"
+                    )
                     record.maintenance_id.asset_id._message_log(body=asset_msg)
 
-        return super(InventoryAssetMaintenanceLine, self).write(vals)
+        return super().write(vals)

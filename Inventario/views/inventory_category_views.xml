@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <!-- Categorías de activos: lista, formulario y acción. -->
 <odoo>
     <record id="view_inventory_category_tree" model="ir.ui.view">
@@ -6,9 +6,9 @@
         <field name="model">inventory.category</field>
         <field name="arch" type="xml">
             <list string="Categorías">
-                <field name="codigo"/>
-                <field name="nombre"/>
-                <field name="descripcion"/>
+                <field name="codigo" />
+                <field name="nombre" />
+                <field name="descripcion" />
             </list>
         </field>
     </record>
@@ -19,12 +19,17 @@
         <field name="arch" type="xml">
             <form string="Categoría">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivado" bg_color="bg-danger" invisible="active == True"/>
+                    <widget
+                        name="web_ribbon"
+                        title="Archivado"
+                        bg_color="bg-danger"
+                        invisible="active == True"
+                    />
                     <group>
-                        <field name="active" invisible="1"/>
-                        <field name="nombre"/>
-                        <field name="codigo"/>
-                        <field name="descripcion"/>
+                        <field name="active" invisible="1" />
+                        <field name="nombre" />
+                        <field name="codigo" />
+                        <field name="descripcion" />
                     </group>
                 </sheet>
             </form>

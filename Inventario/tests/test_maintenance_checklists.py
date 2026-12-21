@@ -7,7 +7,7 @@ from odoo.tests import common
 
 class TestMaintenanceChecklists(common.TransactionCase):
     def setUp(self):
-        super(TestMaintenanceChecklists, self).setUp()
+        super().setUp()
         self.MaintenancePlan = self.env["plans.asset"]
         self.MaintenanceTask = self.env["plans.task"]
         self.Category = self.env["inventory.category"]
@@ -17,7 +17,9 @@ class TestMaintenanceChecklists(common.TransactionCase):
 
         # Setup basic data
         self.cat = self.Category.create({"nombre": "EQUIPOS", "codigo": "HW"})
-        self.subcat = self.Subcategory.create({"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id})
+        self.subcat = self.Subcategory.create(
+            {"nombre": "Laptop", "codigo": "LAP", "categoria_id": self.cat.id}
+        )
 
         # Create a plan with tasks
         self.plan = self.MaintenancePlan.create(
