@@ -83,15 +83,6 @@ class InventoryAsset(models.Model):
             if vals.get("uuid_activo", "Nuevo") == "Nuevo":
                 vals["uuid_activo"] = self.env["ir.sequence"].next_by_code("inventory.asset.sequence") or "Nuevo"
 
-            # Manual unique check before hitting the database
-            # We must compute the identifier first if it's based on values in vals
-            # For simplicity, we can just rely on the fact that if we are providing
-            # a uuid_activo and anio_inclusion that already exists, it will fail.
-            if "identificador_final" in vals:
-                duplicate = self.search([("identificador_final", "=", vals["identificador_final"])], limit=1)
-                if duplicate:
-                    raise ValidationError(f"El Identificador Estandarizado '{vals['identificador_final']}' ya está en uso.")
-
         records = super(InventoryAsset, self).create(vals_list)
         for record in records:
             record._compute_identificador_final()
