@@ -36,4 +36,6 @@ El responsable recibe los avisos aunque no tenga el rol **Administrador Inventar
 
 ## Actualización desde versiones anteriores
 
-El grupo anterior `Inventory / Full Access` (`Inventario.group_inventory_manager`) se elimina al actualizar el módulo y **sus usuarios pierden el acceso**. Solo el administrador recibe el nuevo rol automáticamente; al resto hay que asignárselo siguiendo los pasos anteriores.
+El grupo anterior `Inventory / Full Access` (`Inventario.group_inventory_manager`) se convierte automáticamente en **Administrador Inventario** al actualizar el módulo (`migrations/18.0.1.0.1`): sus usuarios conservan el acceso.
+
+Si al actualizar aparece en el log el aviso `ID estandarizado ... repetido`, hay activos con el mismo ID. Corrígelos a mano: la versión actual no permite crear ni modificar activos con un ID repetido.
